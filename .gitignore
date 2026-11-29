@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# runtime data: database + audio (never commit — contains private emails)
+var/
+*.sqlite3*

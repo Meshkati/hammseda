@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>هم‌صدا · بخوانید و ضبط کنید</title>
+  <meta name="description" content="هم‌صدا: دیتاست باز گفتار فارسی با اصطلاحات فنی انگلیسی. متن را بلند بخوانید و صدایتان را اهدا کنید.">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="has-dock">
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+        </span>
+        هم‌صدا
+      </a>
+      <nav class="nav" aria-label="منوی اصلی">
+        <a href="/" aria-current="page">ضبط</a>
+        <a href="/validate">بررسی</a>
+        <a href="/about">درباره</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-intro">
+      <h1>این متن را بلند بخوانید</h1>
+      <p id="intro-sub">با صدایتان به ساخت یک دیتاست باز برای تشخیص گفتار فارسی با اصطلاحات انگلیسی کمک کنید.</p>
+    </div>
+
+    <div class="segmented" role="group" aria-label="طول متن" id="kind-filter">
+      <button type="button" data-kind="" aria-pressed="true">همه</button>
+      <button type="button" data-kind="sentence" aria-pressed="false">جمله</button>
+      <button type="button" data-kind="paragraph" aria-pressed="false">پاراگراف</button>
+      <button type="button" data-kind="long" aria-pressed="false">متن بلند</button>
+    </div>
+
+    <section class="card" id="prompt-card" aria-labelledby="prompt-label">
+      <div class="card-head">
+        <h2 id="prompt-label" class="visually-hidden">متن برای خواندن</h2>
+        <div class="chips" id="prompt-meta"></div>
+        <button type="button" class="btn btn-quiet" id="skip-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          متن دیگر
+        </button>
+      </div>
+      <div class="prompt-text is-loading" id="prompt-text" lang="fa" dir="rtl" aria-live="polite">
+        <p>در حال آوردن متن…</p>
+      </div>
+      <details class="tips">
+        <summary>چند نکته قبل از ضبط</summary>
+        <ul>
+          <li>جای ساکتی باشید و میکروفون را زیاد نزدیک یا دور نگیرید.</li>
+          <li>با لحن طبیعی بخوانید؛ لازم نیست مثل گوینده‌ی رادیو باشد.</li>
+          <li>کلمه‌های انگلیسی را همان‌طور تلفظ کنید که در صحبت روزمره می‌گویید.</li>
+          <li>اگر جایی اشتباه خواندید، کافی است دوباره ضبط کنید.</li>
+        </ul>
+      </details>
+    </section>
+
+    <div class="note note-error" id="mic-error" role="alert" hidden></div>
+
+    <section class="card" id="review-card" hidden aria-labelledby="review-title">
+      <div class="review">
+        <div>
+          <h2 class="section-title" id="review-title">صدای ضبط‌شده</h2>
+          <p class="section-sub" style="margin:0">یک بار گوش بدهید؛ اگر جایی اشتباه شد، دوباره ضبط کنید.</p>
+        </div>
+        <audio id="playback" controls preload="metadata"></audio>
+        <div class="note note-muted" id="short-warning" hidden>
+          این ضبط کوتاه‌تر از حد انتظار است. مطمئن شوید کل متن را خوانده‌اید.
+        </div>
+      </div>
+    </section>
+
+    <form class="card" id="submit-form" hidden novalidate aria-labelledby="form-title">
+      <h2 class="section-title" id="form-title">ارسال صدا</h2>
+      <p class="section-sub">ایمیل فقط برای ارتباط با شماست و <strong>هیچ‌وقت منتشر نمی‌شود</strong>.</p>
+
+      <div class="field">
+        <label for="email">ایمیل</label>
+        <input class="input" id="email" name="email" type="email" dir="ltr" autocomplete="email"
+               inputmode="email" required placeholder="you@example.com">
+      </div>
+
+      <div class="field">
+        <label for="display-name">نام <span class="hint">(اختیاری)</span></label>
+        <input class="input" id="display-name" name="display_name" type="text" maxlength="80"
+               autocomplete="name" placeholder="همان‌طور که دوست دارید در فهرست بیاید">
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="credit" name="credit_opt_in">
+        <span>دوست دارم نامم در فهرست مشارکت‌کنندگان دیتاست منتشرشده بیاید.</span>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" id="consent" name="consent" required>
+        <span>
+          <span class="req" aria-hidden="true">*</span>
+          رضایت می‌دهم این صدا همراه متنش، با مجوز
+          <a data-config-href="dataset_license_url" target="_blank" rel="noopener"><bdi data-config="dataset_license">CC-BY-4.0</bdi></a>،
+          به‌صورت یک دیتاست باز روی <bdi>Hugging&nbsp;Face</bdi> منتشر شود.
+          <a href="/about#privacy" target="_blank">جزئیات</a>
+        </span>
+      </label>
+
+      <div class="note note-error" id="form-error" role="alert" hidden></div>
+      <div class="progress" id="upload-progress" hidden><span></span></div>
+
+      <div class="row" style="margin-top:14px">
+        <button type="submit" class="btn btn-primary grow" id="submit-btn">ارسال صدا</button>
+      </div>
+    </form>
+  </main>
+
+  <div class="dock" role="region" aria-label="ضبط">
+    <div class="container">
+      <button type="button" class="record-btn" id="record-btn" aria-label="شروع ضبط" disabled>
+        <svg class="icon-mic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>
+        <svg class="icon-stop" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>
+      </button>
+      <div class="dock-info">
+        <div class="dock-title" id="dock-title">آماده‌ی ضبط</div>
+        <div class="dock-sub" id="dock-sub">دکمه را بزنید یا <kbd>Space</kbd></div>
+      </div>
+      <canvas class="meter" id="meter" aria-hidden="true"></canvas>
+      <div class="timer" id="timer" aria-live="off">۰:۰۰</div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/record.js"></script>
+</body>
+</html>

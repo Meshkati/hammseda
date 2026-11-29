@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>هم‌صدا · بررسی صداها</title>
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+        </span>
+        هم‌صدا
+      </a>
+      <nav class="nav" aria-label="منوی اصلی">
+        <a href="/">ضبط</a>
+        <a href="/validate" aria-current="page">بررسی</a>
+        <a href="/about">درباره</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-intro">
+      <h1>گوش بدهید و بررسی کنید</h1>
+      <p>آیا گوینده دقیقاً همین متن را خوانده و صدا واضح است؟</p>
+    </div>
+
+    <section class="card" id="clip-card" hidden aria-labelledby="clip-label">
+      <div class="card-head">
+        <h2 id="clip-label" class="visually-hidden">متن این صدا</h2>
+        <div class="chips" id="clip-meta"></div>
+        <button type="button" class="btn btn-quiet" id="skip-btn">رد شدن</button>
+      </div>
+      <div class="prompt-text" id="clip-text" lang="fa" dir="rtl"></div>
+      <div class="review" style="margin-top:20px">
+        <audio id="clip-audio" controls preload="auto"></audio>
+        <p class="section-sub" id="listen-hint" style="margin:0">برای رأی دادن، صدا را تا آخر گوش بدهید.</p>
+        <div class="row">
+          <button type="button" class="btn btn-success grow" id="yes-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            درست است
+          </button>
+          <button type="button" class="btn btn-danger grow" id="no-btn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            مشکل دارد
+          </button>
+        </div>
+      </div>
+      <div class="note note-error" id="vote-error" role="alert" hidden style="margin-top:12px"></div>
+    </section>
+
+    <section class="card empty" id="empty-card" hidden>
+      <div class="big" aria-hidden="true">🎧</div>
+      <p id="empty-text">فعلاً صدایی برای بررسی نیست.</p>
+      <a class="btn btn-primary" href="/">بروید و خودتان یک متن بخوانید</a>
+    </section>
+
+    <details class="tips card">
+      <summary>چه چیزی «مشکل دارد» حساب می‌شود؟</summary>
+      <ul>
+        <li>کلمه‌ای جا افتاده، اضافه شده، یا با کلمه‌ی دیگری عوض شده است.</li>
+        <li>صدا قطع شده، خیلی ضعیف است، یا نویز آن‌قدر زیاد است که متن فهمیده نمی‌شود.</li>
+        <li>بخشی از متن خوانده نشده است.</li>
+      </ul>
+      <p>لهجه، سرعت معمولی، مکث‌های کوتاه و تلفظ متفاوت کلمه‌های انگلیسی <strong>اشکال نیست</strong>؛ اتفاقاً تنوع آن‌ها به دیتاست کمک می‌کند.</p>
+    </details>
+  </main>
+
+  <footer class="site-footer">هر صدا با دو رأی موافق تأیید می‌شود.</footer>
+
+  <script type="module" src="/static/js/validate.js"></script>
+</body>
+</html>
