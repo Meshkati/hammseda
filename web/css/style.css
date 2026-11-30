@@ -54,6 +54,28 @@
   }
 }
 
+/* Telegram Mini App follows Telegram's theme, not the OS one (see telegram.js). */
+:root[data-theme="dark"] {
+  --bg: #131312;
+  --surface: #1c1c1a;
+  --surface-2: #252522;
+  --text: #ecebe7;
+  --muted: #9d9a92;
+  --border: #2e2d2a;
+  --accent: #2db3a3;
+  --accent-hover: #4cc6b7;
+  --accent-soft: #15302d;
+  --on-accent: #0b1f1d;
+  --record: #f0595e;
+  --record-soft: #3a1d1e;
+  --success: #4cc387;
+  --success-soft: #16301f;
+  --danger: #f0716a;
+  --danger-soft: #3a1e1c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
 /* ------------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
 

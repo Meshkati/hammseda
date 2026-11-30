@@ -1,4 +1,11 @@
 // Shared helpers for all Hamseda pages.
+import { tg } from "/static/js/telegram.js";
+
+export { tg };
+
+/** Inside the Telegram Mini App, every API call carries Telegram's signed
+ *  initData; the server identifies the contributor by it. */
+const authHeaders = () => (tg.active ? { "X-Telegram-Init-Data": tg.initData } : {});
 
 const store = {
   get(key, fallback = null) {
@@ -53,7 +60,7 @@ export async function api(path, options = {}) {
   try {
     res = await fetch(path, {
       ...options,
-      headers: { Accept: "application/json", ...(options.headers || {}) },
+      headers: { Accept: "application/json", ...authHeaders(), ...(options.headers || {}) },
     });
   } catch {
     throw new ApiError("ارتباط با سرور برقرار نشد. اینترنت را بررسی کنید.", 0);
@@ -67,6 +74,7 @@ export function upload(path, formData, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", path);
+    for (const [k, v] of Object.entries(authHeaders())) xhr.setRequestHeader(k, v);
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {

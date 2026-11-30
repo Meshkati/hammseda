@@ -6,10 +6,12 @@ import re
 import sqlite3
 import threading
 import time
+import hmac
 import uuid
 from collections import defaultdict, deque
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
@@ -20,6 +22,10 @@ from pydantic import BaseModel
 from .config import Settings
 from .db import connect, init_db, now_iso
 from .prompts import load_prompt_files, sync_prompts
+from .telegram import (
+    CLIENT_ID_PREFIX, INIT_DATA_HEADER, WEBHOOK_SECRET_HEADER, InvalidInitData, TelegramUser,
+    verify_init_data, webhook_reply,
+)
 
 log = logging.getLogger("hamseda")
 
@@ -60,8 +66,16 @@ class RateLimiter:
 
 
 class VoteIn(BaseModel):
-    client_id: str
+    client_id: str | None = None  # not needed inside the Telegram Mini App
     is_valid: bool
+
+
+@dataclass(frozen=True)
+class Identity:
+    """Who is calling: a browser (random client_id) or a verified Telegram user."""
+
+    client_id: str
+    tg_user: TelegramUser | None = None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -89,10 +103,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             conn.close()
 
-    def check_client_id(client_id: str) -> str:
-        if not CLIENT_ID_RE.match(client_id or ""):
+    def identify(request: Request, client_id: str | None) -> Identity:
+        """Telegram Mini App calls carry signed initData; browsers send client_id."""
+        init_data = request.headers.get(INIT_DATA_HEADER)
+        if init_data:
+            if not settings.tg_bot_token:
+                raise HTTPException(503, "ورود با تلگرام فعلاً فعال نیست.")
+            try:
+                user = verify_init_data(
+                    init_data, settings.tg_bot_token, settings.tg_init_data_max_age_s
+                )
+            except InvalidInitData:
+                raise HTTPException(
+                    401, "اعتبار ورود تلگرام تمام شده است؛ مینی‌اپ را ببندید و دوباره باز کنید."
+                )
+            return Identity(user.client_id, user)
+        if not CLIENT_ID_RE.match(client_id or "") or client_id.startswith(CLIENT_ID_PREFIX):
             raise HTTPException(400, "شناسه‌ی مرورگر نامعتبر است.")
-        return client_id
+        return Identity(client_id)
 
     def client_ip(request: Request) -> str:
         return request.client.host if request.client else "unknown"
@@ -123,6 +151,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "repo_url": settings.repo_url,
             "max_duration_s": settings.max_duration_s,
             "min_duration_s": settings.min_duration_s,
+            "tg_bot_username": settings.tg_bot_username.lstrip("@") if settings.tg_bot_token else "",
         }
 
     @app.get("/api/stats")
@@ -134,7 +163,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
               COALESCE(SUM(duration_ms), 0)                              AS ms,
               COALESCE(SUM(CASE WHEN status='approved' THEN 1 END), 0)   AS approved,
               COALESCE(SUM(CASE WHEN status='approved' THEN duration_ms END), 0) AS approved_ms,
-              COUNT(DISTINCT email)                                      AS contributors
+              COUNT(DISTINCT COALESCE(email, client_id))                 AS contributors
             FROM recordings WHERE status != 'rejected'
             """
         ).fetchone()
@@ -183,21 +212,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def create_recording(
         request: Request,
         prompt_id: str = Form(...),
-        email: str = Form(...),
+        email: str = Form(""),
         display_name: str = Form(""),
         credit_opt_in: bool = Form(False),
         consent: bool = Form(False),
         consent_version: str = Form(...),
-        client_id: str = Form(...),
+        client_id: str = Form(""),
         duration_ms: int = Form(...),
         audio: UploadFile = File(...),
         db: sqlite3.Connection = Depends(get_db),
     ) -> dict:
         limiter.check("upload", client_ip(request), settings.uploads_per_hour)
-        check_client_id(client_id)
+        who = identify(request, client_id)
 
+        # Email is required on the web; in Telegram the account identifies the
+        # contributor, so it's optional (but must be valid if given).
         email = email.strip().lower()
-        if len(email) > 254 or not EMAIL_RE.match(email):
+        if (email or who.tg_user is None) and (len(email) > 254 or not EMAIL_RE.match(email)):
             raise HTTPException(400, "ایمیل معتبر نیست.")
         display_name = " ".join(display_name.split())[:MAX_NAME_LEN]
         if credit_opt_in and not display_name:
@@ -238,13 +269,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 """
                 INSERT INTO recordings (id, prompt_id, prompt_text, audio_key, mime_type,
                     size_bytes, duration_ms, email, display_name, credit_opt_in,
-                    consent_version, dataset_license, client_id, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    consent_version, dataset_license, client_id, created_at, source, tg_user_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rec_id, prompt["id"], prompt["text"], audio_key, EXT_MIME[ext], len(data),
-                    duration_ms, email, display_name or None, int(credit_opt_in),
-                    consent_version, settings.dataset_license, client_id, now_iso(),
+                    duration_ms, email or None, display_name or None, int(credit_opt_in),
+                    consent_version, settings.dataset_license, who.client_id, now_iso(),
+                    "telegram" if who.tg_user else "web",
+                    who.tg_user.id if who.tg_user else None,
                 ),
             )
         except Exception:
@@ -254,13 +287,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/validate/next")
     def next_to_validate(
-        client_id: str,
+        request: Request,
+        client_id: str | None = None,
         exclude: str | None = None,
         db: sqlite3.Connection = Depends(get_db),
     ) -> dict:
         """A pending clip this browser didn't record and hasn't voted on.
         Clips closest to a decision come first."""
-        check_client_id(client_id)
+        client_id = identify(request, client_id).client_id
         row = db.execute(
             """
             SELECT r.id, r.prompt_text, r.duration_ms, p.kind
@@ -300,7 +334,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rec_id: str, body: VoteIn, request: Request, db: sqlite3.Connection = Depends(get_db)
     ) -> dict:
         limiter.check("vote", client_ip(request), settings.votes_per_hour)
-        check_client_id(body.client_id)
+        client_id = identify(request, body.client_id).client_id
         db.execute("BEGIN IMMEDIATE")
         try:
             rec = db.execute(
@@ -309,14 +343,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ).fetchone()
             if rec is None:
                 raise HTTPException(404, "صدا پیدا نشد.")
-            if rec["client_id"] == body.client_id:
+            if rec["client_id"] == client_id:
                 raise HTTPException(403, "صدای خودتان را نمی‌توانید تأیید کنید.")
             if rec["status"] != "pending":
                 raise HTTPException(409, "بررسی این صدا تمام شده است.")
             try:
                 db.execute(
                     "INSERT INTO votes (recording_id, client_id, is_valid, created_at) VALUES (?, ?, ?, ?)",
-                    (rec_id, body.client_id, int(body.is_valid), now_iso()),
+                    (rec_id, client_id, int(body.is_valid), now_iso()),
                 )
             except sqlite3.IntegrityError:
                 raise HTTPException(409, "قبلاً به این صدا رأی داده‌اید.")
@@ -337,6 +371,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.execute("ROLLBACK")
             raise
         return {"status": status, "up_votes": up, "down_votes": down}
+
+    # --------------------------------------------------------------- telegram
+
+    @app.post("/tg/webhook", include_in_schema=False)
+    async def telegram_webhook(request: Request) -> dict:
+        secret = settings.tg_webhook_secret
+        if not (settings.tg_bot_token and secret):
+            raise HTTPException(404)
+        given = request.headers.get(WEBHOOK_SECRET_HEADER, "")
+        if not hmac.compare_digest(given.encode(), secret.encode()):
+            raise HTTPException(403)
+        try:
+            update = await request.json()
+        except ValueError:
+            return {}
+        return webhook_reply(update if isinstance(update, dict) else {}, settings.public_url)
 
     return app
 

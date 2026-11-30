@@ -1,6 +1,6 @@
 import {
   api, clientId, describeDuration, fa, fillConfig, formatClock, getConfig,
-  KIND_LABELS, REGISTER_LABELS, renderText, store, toast, upload,
+  KIND_LABELS, REGISTER_LABELS, renderText, store, tg, toast, upload,
 } from "/static/js/common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -27,6 +27,8 @@ const els = {
   timer: $("timer"),
   meter: $("meter"),
   introSub: $("intro-sub"),
+  formSub: $("form-sub"),
+  emailOptional: $("email-optional"),
 };
 
 // Ordered by preference. Safari only supports audio/mp4.
@@ -67,6 +69,7 @@ function setState(next) {
   els.form.hidden = els.reviewCard.hidden;
   els.submit.disabled = state === "uploading";
   els.progress.hidden = state !== "uploading";
+  tg.setClosingConfirmation(state === "recording" || state === "review" || state === "uploading");
 
   if (state === "recording") {
     els.dockTitle.textContent = "در حال ضبط…";
@@ -80,7 +83,8 @@ function setState(next) {
     els.dockSub.textContent = "چند لحظه صبر کنید";
   } else {
     els.dockTitle.textContent = "آماده‌ی ضبط";
-    els.dockSub.innerHTML = "دکمه را بزنید یا <kbd>Space</kbd>";
+    if (tg.active) els.dockSub.textContent = "دکمه را بزنید و متن را بخوانید";
+    else els.dockSub.innerHTML = "دکمه را بزنید یا <kbd>Space</kbd>";
     els.timer.textContent = formatClock(0);
   }
 }
@@ -137,6 +141,7 @@ els.kindFilter.addEventListener("click", (e) => {
 // ---------------------------------------------------------------- recording
 
 function micErrorMessage(err) {
+  if (tg.active) return telegramMicErrorMessage(err);
   switch (err && err.name) {
     case "NotAllowedError":
     case "SecurityError":
@@ -150,10 +155,25 @@ function micErrorMessage(err) {
   }
 }
 
+const SITE_FALLBACK = "اگر درست نشد، همین کار را در مرورگر و در سایت hammseda.ir انجام دهید.";
+
+function telegramMicErrorMessage(err) {
+  if (err?.name === "NotAllowedError" || err?.name === "SecurityError") {
+    return "تلگرام اجازه‌ی دسترسی به میکروفون ندارد. در تنظیمات گوشی، دسترسی میکروفون را برای Telegram فعال کنید و مینی‌اپ را دوباره باز کنید. " + SITE_FALLBACK;
+  }
+  if (err?.name === "NotFoundError") return "میکروفونی پیدا نشد. " + SITE_FALLBACK;
+  return "این نسخه‌ی تلگرام اجازه‌ی ضبط صدا نمی‌دهد. تلگرام را به‌روز کنید. " + SITE_FALLBACK;
+}
+
 async function startRecording() {
   showError(els.micError, "");
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    showError(els.micError, "این مرورگر از ضبط صدا پشتیبانی نمی‌کند. لطفاً از نسخه‌ی جدید Chrome، Firefox یا Safari استفاده کنید.");
+    showError(
+      els.micError,
+      tg.active
+        ? telegramMicErrorMessage(null)
+        : "این مرورگر از ضبط صدا پشتیبانی نمی‌کند. لطفاً از نسخه‌ی جدید Chrome، Firefox یا Safari استفاده کنید.",
+    );
     return;
   }
   try {
@@ -289,10 +309,11 @@ function stopMeter() {
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 
 function restoreContributor() {
-  const saved = store.get("contributor", {});
-  els.email.value = saved.email || "";
-  els.name.value = saved.name || "";
-  els.credit.checked = !!saved.credit;
+  const saved = store.get("contributor", null);
+  const tgName = tg.user ? [tg.user.first_name, tg.user.last_name].filter(Boolean).join(" ") : "";
+  els.email.value = saved?.email || "";
+  els.name.value = saved ? saved.name || "" : tgName;
+  els.credit.checked = !!saved?.credit;
   els.consent.checked = false; // consent is given again for every recording
 }
 
@@ -302,7 +323,8 @@ els.form.addEventListener("submit", async (e) => {
 
   const email = els.email.value.trim();
   const name = els.name.value.trim();
-  if (!EMAIL_RE.test(email)) {
+  // In Telegram the account identifies the contributor, so email is optional.
+  if ((email || !tg.active) && !EMAIL_RE.test(email)) {
     showError(els.formError, "لطفاً یک ایمیل معتبر وارد کنید.");
     els.email.focus();
     return;
@@ -353,12 +375,24 @@ els.form.addEventListener("submit", async (e) => {
 });
 
 function updateCount(count) {
-  if (count > 0) els.introSub.textContent = `تا حالا ${fa(count)} متن از این مرورگر خوانده‌اید. ممنون که هم‌صدا هستید!`;
+  if (count > 0) {
+    const where = tg.active ? "" : " از این مرورگر";
+    els.introSub.textContent = `تا حالا ${fa(count)} متن${where} خوانده‌اید. ممنون که هم‌صدا هستید!`;
+  }
 }
 
 // --------------------------------------------------------------------- init
 
+function setupTelegramForm() {
+  if (!tg.active) return;
+  els.email.required = false;
+  els.emailOptional.hidden = false;
+  els.formSub.innerHTML =
+    "ایمیل اختیاری است: با حساب تلگرامتان شناخته می‌شوید. شناسه‌ی تلگرام و ایمیل <strong>هیچ‌وقت منتشر نمی‌شوند</strong>.";
+}
+
 (async function init() {
+  setupTelegramForm();
   syncKindButtons();
   restoreContributor();
   updateCount(store.get("count", 0));

@@ -55,11 +55,14 @@
         <li>بقیه‌ی کاربرها در صفحه‌ی <a href="/validate">بررسی</a> گوش می‌دهند و تأیید می‌کنند که صدا با متن یکی است.</li>
         <li>صداهای تأییدشده همراه متنشان به‌صورت یک دیتاست باز روی Hugging Face منتشر می‌شوند:
           <a class="ltr" id="hf-link" target="_blank" rel="noopener"><bdi data-config="hf_dataset"></bdi></a></li>
+        <li id="tg-item" hidden>همین کار را داخل تلگرام هم می‌توانید انجام دهید:
+          <a class="ltr" id="tg-link" target="_blank" rel="noopener"></a></li>
       </ul>
 
       <h2 id="privacy">حریم خصوصی و رضایت</h2>
       <ul>
         <li><strong>ایمیل شما هیچ‌وقت منتشر نمی‌شود</strong> و فقط برای ارتباط با شما (مثلاً اگر خواستید صدایتان حذف شود) نگه داشته می‌شود.</li>
+        <li>اگر از داخل تلگرام مشارکت کنید، ایمیل اختیاری است و به‌جایش <strong>شناسه‌ی عددی حساب تلگرامتان</strong> کنار صدا ذخیره می‌شود. این شناسه هم هیچ‌وقت منتشر نمی‌شود. نام تلگرامتان فقط به‌عنوان پیشنهاد در فرم نوشته می‌شود و تنها وقتی ذخیره می‌شود که خودتان صدا را بفرستید.</li>
         <li>نام فقط وقتی در فهرست مشارکت‌کنندگان دیتاست می‌آید که خودتان آن را نوشته باشید و تیکش را زده باشید. نامی که می‌آید همان است که خودتان انتخاب کرده‌اید.</li>
         <li>برای هر ضبط جداگانه رضایت گرفته می‌شود. صدا و متن آن با مجوز
           <a data-config-href="dataset_license_url" target="_blank" rel="noopener"><bdi data-config="dataset_license"></bdi></a>
@@ -82,6 +85,12 @@
     import { api, fa, fillConfig } from "/static/js/common.js";
     fillConfig().then((cfg) => {
       document.getElementById("hf-link").href = `https://huggingface.co/datasets/${cfg.hf_dataset}`;
+      if (cfg.tg_bot_username) {
+        const link = document.getElementById("tg-link");
+        link.href = `https://t.me/${cfg.tg_bot_username}`;
+        link.textContent = `@${cfg.tg_bot_username}`;
+        document.getElementById("tg-item").hidden = false;
+      }
     }).catch(() => {});
     api("/api/stats").then((s) => {
       for (const el of document.querySelectorAll("[data-stat]")) {
