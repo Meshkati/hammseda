@@ -48,6 +48,20 @@ class Settings:
         default_factory=lambda: _env("REPO_URL", "https://github.com/Meshkati/hammseda")
     )
 
+    # Telegram Mini App. Leave the token empty to turn Telegram support off.
+    # The token verifies the initData the Mini App sends with every API call.
+    tg_bot_token: str = field(default_factory=lambda: _env("TG_BOT_TOKEN", ""))
+    # Without @, e.g. "hammseda_bot". Only used for links on the site.
+    tg_bot_username: str = field(default_factory=lambda: _env("TG_BOT_USERNAME", ""))
+    # Random string; Telegram sends it back on every webhook call.
+    tg_webhook_secret: str = field(default_factory=lambda: _env("TG_WEBHOOK_SECRET", ""))
+    # How long a Mini App session (initData) stays valid.
+    tg_init_data_max_age_s: int = field(
+        default_factory=lambda: int(_env("TG_INIT_DATA_MAX_AGE_S", "86400"))
+    )
+    # The site's public address, opened by the bot's Mini App buttons.
+    public_url: str = field(default_factory=lambda: _env("PUBLIC_URL", "https://hammseda.ir"))
+
     @property
     def db_path(self) -> Path:
         return self.data_dir / "hamseda.sqlite3"

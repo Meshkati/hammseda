@@ -81,10 +81,10 @@
 
     <form class="card" id="submit-form" hidden novalidate aria-labelledby="form-title">
       <h2 class="section-title" id="form-title">ارسال صدا</h2>
-      <p class="section-sub">ایمیل فقط برای ارتباط با شماست و <strong>هیچ‌وقت منتشر نمی‌شود</strong>.</p>
+      <p class="section-sub" id="form-sub">ایمیل فقط برای ارتباط با شماست و <strong>هیچ‌وقت منتشر نمی‌شود</strong>.</p>
 
       <div class="field">
-        <label for="email">ایمیل</label>
+        <label for="email">ایمیل <span class="hint" id="email-optional" hidden>(اختیاری)</span></label>
         <input class="input" id="email" name="email" type="email" dir="ltr" autocomplete="email"
                inputmode="email" required placeholder="you@example.com">
       </div>
