@@ -8,7 +8,6 @@ const els = {
   kindFilter: $("kind-filter"),
   meta: $("prompt-meta"),
   text: $("prompt-text"),
-  source: $("prompt-source"),
   skip: $("skip-btn"),
   micError: $("mic-error"),
   reviewCard: $("review-card"),
@@ -118,18 +117,7 @@ async function loadPrompt() {
     renderText(els.text, err.message);
     els.meta.replaceChildren();
   }
-  renderSource(prompt);
   setState("idle");
-}
-
-/** "ایده از: <book, chapter>" under the text. It is a credit, not part of the reading. */
-function renderSource(p) {
-  els.source.hidden = !p?.source;
-  if (!p?.source) return els.source.replaceChildren();
-  const name = document.createElement(p.source_url ? "a" : "span");
-  name.textContent = p.source;
-  if (p.source_url) Object.assign(name, { href: p.source_url, target: "_blank", rel: "noopener" });
-  els.source.replaceChildren("ایده از: ", name, " (این خط را نخوانید)");
 }
 
 function confirmDiscard() {

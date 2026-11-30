@@ -98,8 +98,8 @@ def check_item(item: dict) -> list[str]:
         if any(not p.strip() or "\n" in p for p in paragraphs):
             errors.append("paragraphs must be separated by exactly one blank line")
 
-    # Optional credit for the idea behind the text. It is shown under the text
-    # and never read aloud, so the transcript rules above do not apply to it.
+    # Optional credit for the idea behind the text. It is repo metadata only:
+    # the site ignores it, so the transcript rules above do not apply to it.
     for key in ("source", "source_url"):
         if key in item and (not isinstance(item[key], str) or not item[key].strip()
                             or "\n" in item[key]):

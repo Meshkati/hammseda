@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS {table} (
 """
 
 # Bump when the schema changes, and add a step to migrate().
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 1
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS prompts (
@@ -44,10 +44,7 @@ CREATE TABLE IF NOT EXISTS prompts (
     word_count  INTEGER NOT NULL,
     est_seconds INTEGER NOT NULL,
     active      INTEGER NOT NULL DEFAULT 1, -- 0 once removed from data/prompts
-    updated_at  TEXT NOT NULL,
-    source      TEXT,                       -- where the idea comes from; shown under
-                                            -- the text, never part of the transcript
-    source_url  TEXT
+    updated_at  TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS votes (
@@ -120,10 +117,3 @@ def migrate(conn: sqlite3.Connection) -> None:
             raise
         finally:
             conn.execute("PRAGMA foreign_keys = ON")
-    if version < 2:
-        # v2: prompts can credit the source of their idea (source, source_url).
-        have = {r["name"] for r in conn.execute("PRAGMA table_info(prompts)")}
-        for col in ("source", "source_url"):
-            if col not in have:
-                conn.execute(f"ALTER TABLE prompts ADD COLUMN {col} TEXT")
-        conn.execute("PRAGMA user_version = 2")

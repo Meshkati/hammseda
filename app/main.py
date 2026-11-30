@@ -186,7 +186,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """A random prompt, preferring the ones with the fewest recordings."""
         sql = """
             SELECT p.id, p.domain, p.kind, p.register, p.text, p.word_count, p.est_seconds,
-                   p.source, p.source_url,
                    COUNT(r.id) AS n
             FROM prompts p
             LEFT JOIN recordings r ON r.prompt_id = p.id AND r.status != 'rejected'

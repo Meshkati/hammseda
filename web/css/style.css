@@ -218,16 +218,6 @@ main > * + * { margin-top: 16px; }
 .prompt-text p + p { margin-top: 0.9em; }
 .prompt-text.is-loading { color: var(--muted); }
 
-/* Where the idea of an educational text comes from. Not read aloud. */
-.prompt-source {
-  margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.7;
-}
-.prompt-source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.prompt-source a:hover { color: var(--accent); }
-
 /* --------------------------------------------------------- segmented ctrl */
 .segmented {
   display: flex;
