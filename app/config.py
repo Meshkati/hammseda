@@ -42,10 +42,10 @@ class Settings:
     )
     consent_version: str = field(default_factory=lambda: _env("CONSENT_VERSION", "2026-11-v1"))
     hf_dataset: str = field(
-        default_factory=lambda: _env("HF_DATASET", "hamseda/persian-english-codeswitch-speech")
+        default_factory=lambda: _env("HF_DATASET", "hammseda/persian-english-codeswitch-speech")
     )
     repo_url: str = field(
-        default_factory=lambda: _env("REPO_URL", "https://github.com/meshkati/hamseda")
+        default_factory=lambda: _env("REPO_URL", "https://github.com/Meshkati/hammseda")
     )
 
     @property
