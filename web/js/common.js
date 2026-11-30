@@ -145,6 +145,8 @@ export function getConfig() {
 /** Fill [data-config="key"] elements (and links) from /api/config. */
 export async function fillConfig() {
   const cfg = await getConfig();
+  // The dataset repo doesn't exist until the first release; link the org page.
+  if (cfg.hf_dataset) cfg.hf_org_url = `https://huggingface.co/${cfg.hf_dataset.split("/")[0]}`;
   document.querySelectorAll("[data-config]").forEach((el) => {
     const v = cfg[el.dataset.config];
     if (v !== undefined) el.textContent = v;
