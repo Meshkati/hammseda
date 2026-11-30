@@ -1,10 +1,12 @@
-# هم‌صدا (Hamseda)
+# هم‌صدا (Hammseda)
 
-> **EN:** Hamseda is a minimal crowdsourcing site for an open **Persian–English
+🌐 **[hammseda.ir](https://hammseda.ir)**
+
+> **EN:** Hammseda is a minimal crowdsourcing site for an open **Persian–English
 > code-switching speech dataset**. Contributors read prepared Persian texts that
 > contain English technical terms (“باید این PR رو قبل از deploy کردن review کنیم”),
 > other contributors validate the recordings, and approved clips will be published
-> on Hugging Face as `hamseda/persian-english-codeswitch-speech` for fine-tuning
+> on Hugging Face as `hammseda/persian-english-codeswitch-speech` for fine-tuning
 > ASR models such as Whisper.
 
 ## چرا؟
@@ -121,7 +123,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ## استقرار روی VPS
 
 ```bash
-cp .env.example .env   # HAMSEDA_DOMAIN را روی دامنه‌ی خودتان بگذارید
+cp .env.example .env   # HAMSEDA_DOMAIN=hammseda.ir
 ```
 
 ```bash
