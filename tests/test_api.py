@@ -16,7 +16,8 @@ PROMPTS = [
     {"id": "test-001", "domain": "test", "kind": "sentence", "register": "colloquial",
      "text": "باید این PR رو قبل از deploy کردن review کنیم."},
     {"id": "test-002", "domain": "test", "kind": "paragraph", "register": "formal",
-     "text": "سرویس جدید روی Kubernetes اجرا می‌شود."},
+     "text": "سرویس جدید روی Kubernetes اجرا می‌شود.",
+     "source": "یک کتاب، فصل ۱", "source_url": "https://example.com/ch01.html"},
 ]
 
 
@@ -65,6 +66,18 @@ def test_next_prompt_filters_and_excludes(client):
     # only one sentence exists: excluding it falls back to a repeat
     p = client.get("/api/prompts/next", params={"kind": "sentence", "exclude": "test-001"}).json()
     assert p["id"] == "test-001"
+
+
+def test_prompt_source_is_optional_credit(client):
+    p = client.get("/api/prompts/next", params={"kind": "sentence"}).json()
+    assert p["source"] is None and p["source_url"] is None
+    p = client.get("/api/prompts/next", params={"kind": "paragraph"}).json()
+    assert p["source"] == "یک کتاب، فصل ۱"
+    assert p["source_url"] == "https://example.com/ch01.html"
+    # the credit never leaks into the transcript that is stored with a recording
+    assert submit(client, prompt_id="test-002").status_code == 201
+    clip = client.get("/api/validate/next", params={"client_id": "another-browser-1"}).json()
+    assert clip["text"] == "سرویس جدید روی Kubernetes اجرا می‌شود."
 
 
 def test_upload_requires_consent_and_valid_email(client):

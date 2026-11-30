@@ -46,6 +46,11 @@ def load_prompt_files(prompts_dir: Path) -> list[dict]:
                 log.warning("skipping malformed prompt at %s:%d", path.name, lineno)
                 continue
             item.setdefault("domain", path.stem)
+            for key in ("source", "source_url"):  # optional credit, not read aloud
+                value = item.get(key)
+                item[key] = value.strip() if isinstance(value, str) and value.strip() else None
+            if item["source_url"] and not item["source_url"].startswith("https://"):
+                item["source_url"] = None
             item["text"] = item["text"].strip()
             items.append(item)
     return items
@@ -60,17 +65,19 @@ def sync_prompts(conn: sqlite3.Connection, items: list[dict]) -> int:
             conn.execute(
                 """
                 INSERT INTO prompts (id, domain, kind, register, text, word_count,
-                                     est_seconds, active, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+                                     est_seconds, active, updated_at, source, source_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     domain = excluded.domain, kind = excluded.kind,
                     register = excluded.register, text = excluded.text,
                     word_count = excluded.word_count, est_seconds = excluded.est_seconds,
-                    active = 1, updated_at = excluded.updated_at
+                    active = 1, updated_at = excluded.updated_at,
+                    source = excluded.source, source_url = excluded.source_url
                 """,
                 (
                     it["id"], it["domain"], it["kind"], it["register"], it["text"],
                     len(it["text"].split()), estimate_seconds(it["text"]), ts,
+                    it.get("source"), it.get("source_url"),
                 ),
             )
         conn.execute("COMMIT")

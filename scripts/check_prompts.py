@@ -98,6 +98,18 @@ def check_item(item: dict) -> list[str]:
         if any(not p.strip() or "\n" in p for p in paragraphs):
             errors.append("paragraphs must be separated by exactly one blank line")
 
+    # Optional credit for the idea behind the text. It is shown under the text
+    # and never read aloud, so the transcript rules above do not apply to it.
+    for key in ("source", "source_url"):
+        if key in item and (not isinstance(item[key], str) or not item[key].strip()
+                            or "\n" in item[key]):
+            errors.append(f"'{key}' must be a non-empty single-line string when present")
+    if isinstance(item.get("source_url"), str):
+        if "source" not in item:
+            errors.append("'source_url' needs a 'source' label")
+        if not re.match(r"^https://\S+$", item["source_url"]):
+            errors.append("'source_url' must be an https:// URL")
+
     if item["kind"] in KINDS:
         lo, hi = KINDS[item["kind"]]
         n = word_count(text)

@@ -233,7 +233,8 @@ def test_migrates_v0_database(tmp_path):
     init_db(path)  # idempotent
 
     db = sqlite3.connect(path)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert {"source", "source_url"} <= {r[1] for r in db.execute("PRAGMA table_info(prompts)")}
     cols = {r[1]: r for r in db.execute("PRAGMA table_info(recordings)")}
     assert cols["email"][3] == 0  # notnull flag dropped
     assert db.execute("SELECT id, email, source, tg_user_id, up_votes FROM recordings").fetchall() == [
