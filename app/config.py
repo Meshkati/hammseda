@@ -55,6 +55,10 @@ class Settings:
     tg_bot_username: str = field(default_factory=lambda: _env("TG_BOT_USERNAME", ""))
     # Random string; Telegram sends it back on every webhook call.
     tg_webhook_secret: str = field(default_factory=lambda: _env("TG_WEBHOOK_SECRET", ""))
+    # Random string, required with the bot token. Telegram user ids are stored
+    # only as an HMAC with this key. Keep it out of the data dir and backups,
+    # and never change it: contributors would turn into new, unknown people.
+    id_hash_key: str = field(default_factory=lambda: _env("ID_HASH_KEY", ""))
     # How long a Mini App session (initData) stays valid.
     tg_init_data_max_age_s: int = field(
         default_factory=lambda: int(_env("TG_INIT_DATA_MAX_AGE_S", "86400"))

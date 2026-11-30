@@ -1,9 +1,10 @@
 """Telegram Mini App support.
 
-The Mini App is the same web frontend opened inside Telegram. Instead of an
-email and a random browser id, it identifies the contributor by the Telegram
-account: every API call carries Telegram's signed `initData`, which we verify
-with the bot token (https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app).
+The Mini App is the same web frontend opened inside Telegram. Instead of a
+random browser id, it identifies the contributor by the Telegram account:
+every API call carries Telegram's signed `initData`, which we verify with the
+bot token (https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app).
+The account id itself is never stored, only a keyed hash of it (tg_client_id).
 
 The bot itself only has to answer /start with a button that opens the Mini
 App, which it does by replying in the webhook response body; no outgoing
@@ -20,9 +21,19 @@ from urllib.parse import parse_qsl
 
 INIT_DATA_HEADER = "X-Telegram-Init-Data"
 WEBHOOK_SECRET_HEADER = "X-Telegram-Bot-Api-Secret-Token"
-# Prefix of the client_id given to Telegram users ("tg-123456789"). Browsers
-# may not use it, so nobody can vote or record as someone else's account.
+# Prefix of the client_id given to Telegram users. Browsers may not use it, so
+# nobody can vote or record as someone else's account.
 CLIENT_ID_PREFIX = "tg-"
+
+
+def tg_client_id(user_id: int | str, key: str) -> str:
+    """The client_id stored for a Telegram account: an HMAC of the user id.
+
+    Telegram ids are short numbers, so a plain hash could be reversed by trying
+    them all. The key lives in the environment, not in the database, so a
+    leaked database alone doesn't tell which account recorded what."""
+    digest = hmac.new(key.encode(), f"tg:{user_id}".encode(), hashlib.sha256).hexdigest()
+    return f"{CLIENT_ID_PREFIX}{digest[:32]}"
 
 
 class InvalidInitData(ValueError):
@@ -35,10 +46,6 @@ class TelegramUser:
     first_name: str
     last_name: str
     username: str
-
-    @property
-    def client_id(self) -> str:
-        return f"{CLIENT_ID_PREFIX}{self.id}"
 
     @property
     def full_name(self) -> str:
@@ -103,7 +110,7 @@ WELCOME_TEXT = (
     "حرف زدن واقعی مهندس‌های فارسی‌زبان را بهتر بفهمند.\n\n"
     "• ضبط: یک متن کوتاه یا بلند را بخوانید و صدایتان را بفرستید.\n"
     "• بررسی: به صدای دیگران گوش بدهید و بگویید با متن می‌خواند یا نه.\n\n"
-    "ایمیل لازم نیست. شناسه‌ی تلگرام شما هیچ‌وقت منتشر نمی‌شود."
+    "ایمیل و ثبت‌نام لازم نیست. شناسه‌ی تلگرام شما ذخیره نمی‌شود."
 )
 
 

@@ -5,6 +5,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .telegram import CLIENT_ID_PREFIX, tg_client_id
+
 # {table} lets the migration build the new shape under a temporary name.
 RECORDINGS_DDL = """
 CREATE TABLE IF NOT EXISTS {table} (
@@ -15,24 +17,22 @@ CREATE TABLE IF NOT EXISTS {table} (
     mime_type       TEXT NOT NULL,
     size_bytes      INTEGER NOT NULL,
     duration_ms     INTEGER NOT NULL,       -- reported by the browser
-    email           TEXT,                   -- PRIVATE: never exported or published.
-                                            -- Required on the web, optional in Telegram
     display_name    TEXT,                   -- optional, chosen by the contributor
     credit_opt_in   INTEGER NOT NULL,       -- 1 = list display_name in dataset credits
     consent_version TEXT NOT NULL,          -- consent text the contributor accepted
     dataset_license TEXT NOT NULL,
-    client_id       TEXT NOT NULL,          -- anonymous per-browser id, or tg-<user id>
+    client_id       TEXT NOT NULL,          -- anonymous per-browser id, or tg-<keyed hash
+                                            -- of the Telegram user id> (never the raw id)
     status          TEXT NOT NULL DEFAULT 'pending', -- pending | approved | rejected
     up_votes        INTEGER NOT NULL DEFAULT 0,
     down_votes      INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT NOT NULL,
-    source          TEXT NOT NULL DEFAULT 'web', -- web | telegram
-    tg_user_id      INTEGER                 -- PRIVATE: Telegram account, never published
+    source          TEXT NOT NULL DEFAULT 'web'  -- web | telegram
 );
 """
 
 # Bump when the schema changes, and add a step to migrate().
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS prompts (
@@ -74,7 +74,7 @@ def connect(path: Path) -> sqlite3.Connection:
     return conn
 
 
-def init_db(path: Path) -> None:
+def init_db(path: Path, id_hash_key: str = "") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = connect(path)
     try:
@@ -84,7 +84,7 @@ def init_db(path: Path) -> None:
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'recordings'"
         ).fetchone()
         if has_recordings:
-            migrate(conn)
+            migrate(conn, id_hash_key)
         else:
             conn.execute(RECORDINGS_DDL.format(table="recordings"))
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
@@ -93,27 +93,56 @@ def init_db(path: Path) -> None:
         conn.close()
 
 
-def migrate(conn: sqlite3.Connection) -> None:
+def migrate(conn: sqlite3.Connection, id_hash_key: str = "") -> None:
     version = conn.execute("PRAGMA user_version").fetchone()[0]
-    if version < 1:
-        # v1: email becomes optional (Telegram), plus source and tg_user_id.
-        # SQLite can't drop NOT NULL in place, so rebuild the table
-        # (https://www.sqlite.org/lang_altertable.html#otheralter).
-        old_cols = [r["name"] for r in conn.execute("PRAGMA table_info(recordings)")]
-        conn.execute("PRAGMA foreign_keys = OFF")
-        conn.execute("BEGIN IMMEDIATE")
-        try:
-            conn.execute(RECORDINGS_DDL.format(table="recordings_new"))
-            cols = ", ".join(old_cols)
-            conn.execute(f"INSERT INTO recordings_new ({cols}) SELECT {cols} FROM recordings")
-            conn.execute("DROP TABLE recordings")
-            conn.execute("ALTER TABLE recordings_new RENAME TO recordings")
-            if conn.execute("PRAGMA foreign_key_check").fetchone():
-                raise RuntimeError("foreign key check failed while migrating recordings")
-            conn.execute("PRAGMA user_version = 1")
-            conn.execute("COMMIT")
-        except BaseException:
-            conn.execute("ROLLBACK")
-            raise
-        finally:
-            conn.execute("PRAGMA foreign_keys = ON")
+    if version >= 2:
+        return
+    # v1 made email optional and added source and tg_user_id (Telegram).
+    # v2 stops storing identities: email and tg_user_id are dropped, and the
+    # raw Telegram id inside client_id ("tg-123456789") becomes a keyed hash.
+    # SQLite can't change columns in place, so rebuild the table
+    # (https://www.sqlite.org/lang_altertable.html#otheralter). Starting from
+    # v0 or v1 is the same step: copy the columns that still exist.
+    old_cols = {r["name"] for r in conn.execute("PRAGMA table_info(recordings)")}
+    conn.execute("PRAGMA foreign_keys = OFF")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        conn.execute(RECORDINGS_DDL.format(table="recordings_new"))
+        new_cols = [r["name"] for r in conn.execute("PRAGMA table_info(recordings_new)")]
+        cols = ", ".join(c for c in new_cols if c in old_cols)
+        conn.execute(f"INSERT INTO recordings_new ({cols}) SELECT {cols} FROM recordings")
+        conn.execute("DROP TABLE recordings")
+        conn.execute("ALTER TABLE recordings_new RENAME TO recordings")
+
+        n = len(CLIENT_ID_PREFIX)
+        raw_ids = [
+            r[0]
+            for r in conn.execute(
+                "SELECT client_id FROM recordings WHERE substr(client_id, 1, ?) = ? "
+                "UNION SELECT client_id FROM votes WHERE substr(client_id, 1, ?) = ?",
+                (n, CLIENT_ID_PREFIX, n, CLIENT_ID_PREFIX),
+            )
+            if r[0][n:].isdigit()
+        ]
+        if raw_ids and not id_hash_key:
+            raise RuntimeError(
+                "HAMSEDA_ID_HASH_KEY must be set to migrate the stored Telegram ids"
+            )
+        for raw in raw_ids:
+            hashed = tg_client_id(raw[n:], id_hash_key)
+            conn.execute("UPDATE recordings SET client_id = ? WHERE client_id = ?", (hashed, raw))
+            conn.execute("UPDATE votes SET client_id = ? WHERE client_id = ?", (hashed, raw))
+
+        if conn.execute("PRAGMA foreign_key_check").fetchone():
+            raise RuntimeError("foreign key check failed while migrating recordings")
+        conn.execute("PRAGMA user_version = 2")
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+    # The dropped emails and ids are still in the file's free pages and in the
+    # WAL until both are rewritten.
+    conn.execute("VACUUM")
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")

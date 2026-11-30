@@ -37,7 +37,6 @@ def submit(client, client_id="author-browser-1", **overrides):
     cfg = client.get("/api/config").json()
     data = {
         "prompt_id": "test-001",
-        "email": "Someone@Example.com",
         "display_name": "  Sara  ",
         "credit_opt_in": "true",
         "consent": "true",
@@ -67,9 +66,8 @@ def test_next_prompt_filters_and_excludes(client):
     assert p["id"] == "test-001"
 
 
-def test_upload_requires_consent_and_valid_email(client):
+def test_upload_requires_consent(client):
     assert submit(client, consent="false").status_code == 400
-    assert submit(client, email="not-an-email").status_code == 400
     assert submit(client, credit_opt_in="true", display_name="").status_code == 400
     assert submit(client, consent_version="old").status_code == 409
     assert submit(client, duration_ms="999999").status_code == 400
@@ -79,7 +77,7 @@ def test_upload_rejects_non_audio(client):
     cfg = client.get("/api/config").json()
     r = client.post(
         "/api/recordings",
-        data={"prompt_id": "test-001", "email": "a@b.co", "consent": "true",
+        data={"prompt_id": "test-001", "consent": "true",
               "consent_version": cfg["consent_version"], "client_id": "author-browser-1",
               "duration_ms": "3000"},
         files={"audio": ("x.webm", b"not really audio" * 200, "audio/webm")},
@@ -100,7 +98,7 @@ def test_validation_flow(client):
     clip = client.get("/api/validate/next", params={"client_id": "voter-browser-1"}).json()
     assert clip["id"] == rec_id
     assert clip["text"] == PROMPTS[0]["text"]
-    assert "email" not in json.dumps(clip)
+    assert set(clip) == {"id", "text", "kind", "duration_ms", "audio_url"}
     audio = client.get(clip["audio_url"])
     assert audio.status_code == 200 and audio.content == FAKE_WEBM
 
