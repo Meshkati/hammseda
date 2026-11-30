@@ -5,6 +5,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const els = {
+  trackFilter: $("track-filter"),
   kindFilter: $("kind-filter"),
   meta: $("prompt-meta"),
   text: $("prompt-text"),
@@ -37,6 +38,9 @@ const EXT = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" };
 let state = "loading";
 let prompt = null;
 let kind = store.get("kind", "");
+// "general" (office and business talk) is the default so that non-engineers
+// are not greeted by Kubernetes; engineers switch to "tech" once.
+let track = store.get("track", "general") === "tech" ? "tech" : "general";
 let maxDurationS = 420;
 
 let stream = null;
@@ -62,7 +66,7 @@ function setState(next) {
     recording ? "پایان ضبط" : state === "review" ? "ضبط دوباره" : "شروع ضبط",
   );
   els.skip.disabled = recording || state === "uploading";
-  els.kindFilter.querySelectorAll("button").forEach((b) => (b.disabled = recording || state === "uploading"));
+  document.querySelectorAll(".filters button").forEach((b) => (b.disabled = recording || state === "uploading"));
   els.reviewCard.hidden = !(state === "review" || state === "uploading");
   els.form.hidden = els.reviewCard.hidden;
   els.submit.disabled = state === "uploading";
@@ -101,6 +105,7 @@ async function loadPrompt() {
   const params = new URLSearchParams();
   if (prompt) params.set("exclude", prompt.id);
   if (kind) params.set("kind", kind);
+  params.set("track", track);
   try {
     prompt = await api(`/api/prompts/next?${params}`);
     renderText(els.text, prompt.text);
@@ -123,6 +128,18 @@ function confirmDiscard() {
 }
 
 els.skip.addEventListener("click", () => confirmDiscard() && loadPrompt());
+
+function syncTrackButtons() {
+  els.trackFilter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.track === track)));
+}
+els.trackFilter.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-track]");
+  if (!btn || btn.dataset.track === track || !confirmDiscard()) return;
+  track = btn.dataset.track;
+  store.set("track", track);
+  syncTrackButtons();
+  loadPrompt();
+});
 
 function syncKindButtons() {
   els.kindFilter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
@@ -383,6 +400,7 @@ function setupTelegramForm() {
 
 (async function init() {
   setupTelegramForm();
+  syncTrackButtons();
   syncKindButtons();
   restoreContributor();
   updateCount(store.get("count", 0));

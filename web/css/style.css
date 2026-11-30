@@ -228,6 +228,7 @@ main > * + * { margin-top: 16px; }
   max-width: 100%;
   overflow-x: auto;
 }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .segmented button {
   border: 0;
   background: transparent;

@@ -64,7 +64,7 @@ def main() -> None:
     )
     call(
         s.tg_bot_token, "setMyShortDescription",
-        short_description="دیتاست باز گفتار فارسی با اصطلاحات فنی انگلیسی. متن بخوانید و صدایتان را اهدا کنید.",
+        short_description="دیتاست باز گفتار فارسی با کلمه‌های انگلیسی. متن بخوانید و صدایتان را اهدا کنید.",
     )
     call(s.tg_bot_token, "setMyDescription", description=WELCOME_TEXT[:512])
     print(f"webhook: {base}/tg/webhook")

@@ -17,6 +17,10 @@ log = logging.getLogger("hamseda.prompts")
 
 KINDS = {"sentence", "paragraph", "long"}
 REGISTERS = {"formal", "colloquial"}
+# Domains whose texts need no engineering background (office and business
+# talk, everyday arithmetic). Everything else is the "tech" track. See
+# /api/prompts/next?track=.
+GENERAL_DOMAINS = ("office", "business", "numbers")
 WORDS_PER_SECOND = 2.0  # keep in sync with scripts/check_prompts.py
 
 

@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from .config import Settings
 from .db import connect, init_db, now_iso
-from .prompts import load_prompt_files, sync_prompts
+from .prompts import GENERAL_DOMAINS, load_prompt_files, sync_prompts
 from .telegram import (
     CLIENT_ID_PREFIX, INIT_DATA_HEADER, WEBHOOK_SECRET_HEADER, InvalidInitData, TelegramUser,
     tg_client_id, verify_init_data, webhook_reply,
@@ -186,9 +186,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def next_prompt(
         exclude: str | None = None,
         kind: str | None = Query(None, pattern="^(sentence|paragraph|long)$"),
+        track: str | None = Query(None, pattern="^(general|tech)$"),
         db: sqlite3.Connection = Depends(get_db),
     ) -> dict:
-        """A random prompt, preferring the ones with the fewest recordings."""
+        """A random prompt, preferring the ones with the fewest recordings.
+
+        `track` narrows the domains: "general" is everyday office and business
+        talk, "tech" is everything else. Omit it for all domains.
+        """
         sql = """
             SELECT p.id, p.domain, p.kind, p.register, p.text, p.word_count, p.est_seconds,
                    COUNT(r.id) AS n
@@ -202,6 +207,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if kind:
             kind_sql = "AND p.kind = ?"
             params.append(kind)
+        if track:
+            marks = ",".join("?" * len(GENERAL_DOMAINS))
+            kind_sql += f" AND p.domain {'IN' if track == 'general' else 'NOT IN'} ({marks})"
+            params.extend(GENERAL_DOMAINS)
         row = None
         if exclude:
             row = db.execute(sql.format(kind=kind_sql, exclude="AND p.id != ?"), [*params, exclude]).fetchone()
