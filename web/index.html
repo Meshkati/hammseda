@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>هم‌صدا · بخوانید و ضبط کنید</title>
-  <meta name="description" content="هم‌صدا: دیتاست باز گفتار فارسی با اصطلاحات فنی انگلیسی. متن را بلند بخوانید و صدایتان را اهدا کنید.">
+  <meta name="description" content="هم‌صدا: دیتاست باز گفتار فارسی با کلمه‌های انگلیسی. متن را بلند بخوانید و صدایتان را اهدا کنید.">
   <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
@@ -34,11 +34,18 @@
       <p id="intro-sub">با صدایتان به ساخت یک دیتاست باز برای تشخیص گفتار فارسی با اصطلاحات انگلیسی کمک کنید.</p>
     </div>
 
+    <div class="filters">
+    <div class="segmented" role="group" aria-label="موضوع متن" id="track-filter">
+      <button type="button" data-track="general" aria-pressed="true">عمومی</button>
+      <button type="button" data-track="tech" aria-pressed="false">فنی</button>
+    </div>
+
     <div class="segmented" role="group" aria-label="طول متن" id="kind-filter">
       <button type="button" data-kind="" aria-pressed="true">همه</button>
       <button type="button" data-kind="sentence" aria-pressed="false">جمله</button>
       <button type="button" data-kind="paragraph" aria-pressed="false">پاراگراف</button>
       <button type="button" data-kind="long" aria-pressed="false">متن بلند</button>
+    </div>
     </div>
 
     <section class="card" id="prompt-card" aria-labelledby="prompt-label">

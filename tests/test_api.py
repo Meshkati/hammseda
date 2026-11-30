@@ -17,6 +17,8 @@ PROMPTS = [
      "text": "باید این PR رو قبل از deploy کردن review کنیم."},
     {"id": "test-002", "domain": "test", "kind": "paragraph", "register": "formal",
      "text": "سرویس جدید روی Kubernetes اجرا می‌شود."},
+    {"id": "office-001", "domain": "office", "kind": "sentence", "register": "colloquial",
+     "text": "این فایل رو برام share کن."},
 ]
 
 
@@ -57,13 +59,25 @@ def test_pages_served(client):
 
 
 def test_next_prompt_filters_and_excludes(client):
-    p = client.get("/api/prompts/next", params={"kind": "sentence"}).json()
+    tech = {"track": "tech"}
+    p = client.get("/api/prompts/next", params={"kind": "sentence", **tech}).json()
     assert p["id"] == "test-001" and p["est_seconds"] >= 1
-    p = client.get("/api/prompts/next", params={"exclude": "test-001"}).json()
+    p = client.get("/api/prompts/next", params={"exclude": "test-001", **tech}).json()
     assert p["id"] == "test-002"
-    # only one sentence exists: excluding it falls back to a repeat
-    p = client.get("/api/prompts/next", params={"kind": "sentence", "exclude": "test-001"}).json()
+    # only one tech sentence exists: excluding it falls back to a repeat
+    p = client.get("/api/prompts/next", params={"kind": "sentence", "exclude": "test-001", **tech}).json()
     assert p["id"] == "test-001"
+
+
+def test_next_prompt_track(client):
+    for _ in range(5):
+        assert client.get("/api/prompts/next", params={"track": "general"}).json()["id"] == "office-001"
+        assert client.get("/api/prompts/next", params={"track": "tech"}).json()["domain"] == "test"
+    seen = {client.get("/api/prompts/next", params={"exclude": x}).json()["domain"]
+            for x in ("test-001", "office-001")}
+    assert seen <= {"test", "office"}
+    assert client.get("/api/prompts/next", params={"track": "nope"}).status_code == 422
+    assert client.get("/api/prompts/next", params={"track": "general", "kind": "long"}).status_code == 404
 
 
 def test_upload_requires_consent(client):
