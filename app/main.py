@@ -24,14 +24,14 @@ from .db import connect, init_db, now_iso
 from .prompts import load_prompt_files, sync_prompts
 from .telegram import (
     CLIENT_ID_PREFIX, INIT_DATA_HEADER, WEBHOOK_SECRET_HEADER, InvalidInitData, TelegramUser,
-    verify_init_data, webhook_reply,
+    tg_client_id, verify_init_data, webhook_reply,
 )
 
 log = logging.getLogger("hamseda")
 
-EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
 CLIENT_ID_RE = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 MAX_NAME_LEN = 80
+MIN_ID_HASH_KEY_LEN = 16
 
 # base MIME type -> (file extension, magic-bytes check)
 AUDIO_TYPES = {
@@ -80,12 +80,17 @@ class Identity:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
+    if settings.tg_bot_token and len(settings.id_hash_key) < MIN_ID_HASH_KEY_LEN:
+        raise RuntimeError(
+            "HAMSEDA_ID_HASH_KEY must be set (at least 16 characters, e.g. `openssl rand "
+            "-hex 32`) when HAMSEDA_TG_BOT_TOKEN is set: Telegram ids are stored hashed with it."
+        )
     limiter = RateLimiter()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         settings.audio_dir.mkdir(parents=True, exist_ok=True)
-        init_db(settings.db_path)
+        init_db(settings.db_path, settings.id_hash_key)
         conn = connect(settings.db_path)
         try:
             n = sync_prompts(conn, load_prompt_files(settings.prompts_dir))
@@ -117,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(
                     401, "اعتبار ورود تلگرام تمام شده است؛ مینی‌اپ را ببندید و دوباره باز کنید."
                 )
-            return Identity(user.client_id, user)
+            return Identity(tg_client_id(user.id, settings.id_hash_key), user)
         if not CLIENT_ID_RE.match(client_id or "") or client_id.startswith(CLIENT_ID_PREFIX):
             raise HTTPException(400, "شناسه‌ی مرورگر نامعتبر است.")
         return Identity(client_id)
@@ -163,7 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
               COALESCE(SUM(duration_ms), 0)                              AS ms,
               COALESCE(SUM(CASE WHEN status='approved' THEN 1 END), 0)   AS approved,
               COALESCE(SUM(CASE WHEN status='approved' THEN duration_ms END), 0) AS approved_ms,
-              COUNT(DISTINCT COALESCE(email, client_id))                 AS contributors
+              COUNT(DISTINCT client_id)                                  AS contributors
             FROM recordings WHERE status != 'rejected'
             """
         ).fetchone()
@@ -212,7 +217,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def create_recording(
         request: Request,
         prompt_id: str = Form(...),
-        email: str = Form(""),
         display_name: str = Form(""),
         credit_opt_in: bool = Form(False),
         consent: bool = Form(False),
@@ -225,11 +229,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limiter.check("upload", client_ip(request), settings.uploads_per_hour)
         who = identify(request, client_id)
 
-        # Email is required on the web; in Telegram the account identifies the
-        # contributor, so it's optional (but must be valid if given).
-        email = email.strip().lower()
-        if (email or who.tg_user is None) and (len(email) > 254 or not EMAIL_RE.match(email)):
-            raise HTTPException(400, "ایمیل معتبر نیست.")
         display_name = " ".join(display_name.split())[:MAX_NAME_LEN]
         if credit_opt_in and not display_name:
             raise HTTPException(400, "برای آمدن نام در فهرست مشارکت‌کنندگان، نام را وارد کنید.")
@@ -268,16 +267,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.execute(
                 """
                 INSERT INTO recordings (id, prompt_id, prompt_text, audio_key, mime_type,
-                    size_bytes, duration_ms, email, display_name, credit_opt_in,
-                    consent_version, dataset_license, client_id, created_at, source, tg_user_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    size_bytes, duration_ms, display_name, credit_opt_in,
+                    consent_version, dataset_license, client_id, created_at, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rec_id, prompt["id"], prompt["text"], audio_key, EXT_MIME[ext], len(data),
-                    duration_ms, email or None, display_name or None, int(credit_opt_in),
+                    duration_ms, display_name or None, int(credit_opt_in),
                     consent_version, settings.dataset_license, who.client_id, now_iso(),
                     "telegram" if who.tg_user else "web",
-                    who.tg_user.id if who.tg_user else None,
                 ),
             )
         except Exception:

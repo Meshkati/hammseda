@@ -27,7 +27,7 @@ const store = {
 export { store };
 
 /** Anonymous random id for this browser. Used only so people can't validate
- *  their own recordings or vote twice. Not linked to the email. */
+ *  their own recordings or vote twice. Not linked to any account. */
 export function clientId() {
   let id = store.get("client_id");
   if (!id) {

@@ -14,7 +14,6 @@ const els = {
   playback: $("playback"),
   shortWarning: $("short-warning"),
   form: $("submit-form"),
-  email: $("email"),
   name: $("display-name"),
   credit: $("credit"),
   consent: $("consent"),
@@ -28,7 +27,6 @@ const els = {
   meter: $("meter"),
   introSub: $("intro-sub"),
   formSub: $("form-sub"),
-  emailOptional: $("email-optional"),
 };
 
 // Ordered by preference. Safari only supports audio/mp4.
@@ -306,12 +304,14 @@ function stopMeter() {
 
 // ------------------------------------------------------------------- submit
 
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
-
 function restoreContributor() {
-  const saved = store.get("contributor", null);
+  let saved = store.get("contributor", null);
+  if (saved?.email) {
+    // Emails are no longer collected; drop the one remembered by older versions.
+    saved = { name: saved.name, credit: saved.credit };
+    store.set("contributor", saved);
+  }
   const tgName = tg.user ? [tg.user.first_name, tg.user.last_name].filter(Boolean).join(" ") : "";
-  els.email.value = saved?.email || "";
   els.name.value = saved ? saved.name || "" : tgName;
   els.credit.checked = !!saved?.credit;
   els.consent.checked = false; // consent is given again for every recording
@@ -321,14 +321,7 @@ els.form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!take?.blob || state !== "review") return;
 
-  const email = els.email.value.trim();
   const name = els.name.value.trim();
-  // In Telegram the account identifies the contributor, so email is optional.
-  if ((email || !tg.active) && !EMAIL_RE.test(email)) {
-    showError(els.formError, "لطفاً یک ایمیل معتبر وارد کنید.");
-    els.email.focus();
-    return;
-  }
   if (els.credit.checked && !name) {
     showError(els.formError, "برای آمدن نام در فهرست مشارکت‌کنندگان، نام را بنویسید یا تیک را بردارید.");
     els.name.focus();
@@ -344,7 +337,6 @@ els.form.addEventListener("submit", async (e) => {
   const cfg = await getConfig();
   const fd = new FormData();
   fd.append("prompt_id", prompt.id);
-  fd.append("email", email);
   fd.append("display_name", name);
   fd.append("credit_opt_in", String(els.credit.checked));
   fd.append("consent", "true");
@@ -364,7 +356,7 @@ els.form.addEventListener("submit", async (e) => {
     return;
   }
 
-  store.set("contributor", { email, name, credit: els.credit.checked });
+  store.set("contributor", { name, credit: els.credit.checked });
   const count = store.get("count", 0) + 1;
   store.set("count", count);
   updateCount(count);
@@ -385,10 +377,8 @@ function updateCount(count) {
 
 function setupTelegramForm() {
   if (!tg.active) return;
-  els.email.required = false;
-  els.emailOptional.hidden = false;
-  els.formSub.innerHTML =
-    "ایمیل اختیاری است: با حساب تلگرامتان شناخته می‌شوید. شناسه‌ی تلگرام و ایمیل <strong>هیچ‌وقت منتشر نمی‌شوند</strong>.";
+  els.formSub.textContent =
+    "با حساب تلگرامتان شناخته می‌شوید، ولی شناسه‌ی تلگرامتان ذخیره نمی‌شود. نام اختیاری است.";
 }
 
 (async function init() {
