@@ -13,6 +13,25 @@
   همین قاعده و رأی مخالف است. کسی نمی‌تواند صدای خودش را تأیید کند یا دو بار رأی بدهد؛
   برای این کار یک شناسه‌ی ناشناس تصادفی در مرورگر (یا هش شناسه‌ی تلگرام) استفاده می‌شود.
 
+### تغییر تعداد رأی لازم
+
+تعداد رأی لازم با `HAMSEDA_VOTES_TO_DECIDE` تنظیم می‌شود (پیش‌فرض ۲). وضعیت هر ضبط
+فقط در لحظه‌ی رأی دادن حساب می‌شود؛ پس اگر این عدد را کم کنید، ضبط‌هایی که از قبل به
+اندازه‌ی کافی رأی دارند «در انتظار» می‌مانند تا رأی بعدی برسد. بعد از تغییر، سرویس را
+دوباره بالا بیاورید و این دستور را یک بار اجرا کنید (برای عدد ۱ نوشته شده؛ اگر عدد
+دیگری گذاشته‌اید، هر دو `>=1` را عوض کنید):
+
+```bash
+docker compose exec -T app python - <<'EOF'
+import sqlite3
+c = sqlite3.connect('/data/hamseda.sqlite3', timeout=10)
+a = c.execute("UPDATE recordings SET status='approved' WHERE status='pending' AND up_votes>=1 AND up_votes>down_votes").rowcount
+r = c.execute("UPDATE recordings SET status='rejected' WHERE status='pending' AND down_votes>=1 AND down_votes>up_votes").rowcount
+c.commit()
+print(a, 'approved,', r, 'rejected')
+EOF
+```
+
 ## تصمیم‌های پایه
 
 | موضوع | تصمیم | چرا |
