@@ -26,6 +26,32 @@ const store = {
 };
 export { store };
 
+/** Like `store`, but forgotten when the tab (or the Mini App) is closed. */
+export const session = {
+  get(key, fallback = null) {
+    try {
+      const v = sessionStorage.getItem(`hamseda:${key}`);
+      return v === null ? fallback : JSON.parse(v);
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      sessionStorage.setItem(`hamseda:${key}`, JSON.stringify(value));
+    } catch {
+      /* private mode etc. — consent is then asked for every recording */
+    }
+  },
+  remove(key) {
+    try {
+      sessionStorage.removeItem(`hamseda:${key}`);
+    } catch {
+      /* nothing to forget */
+    }
+  },
+};
+
 /** Anonymous random id for this browser. Used only so people can't validate
  *  their own recordings or vote twice. Not linked to any account. */
 export function clientId() {
