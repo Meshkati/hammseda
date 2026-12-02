@@ -58,7 +58,8 @@ data/prompts/*.jsonl  متن‌هایی که خوانده می‌شوند (من�
 docs/                 راهنمای نوشتن متن‌ها
 scripts/              check_prompts.py: بررسی خودکار قوانین متن‌ها
 deploy/               Caddyfile و اسکریپت backup
-tests/                تست‌های API
+tests/                تست‌ها: واحد (test_prompts، test_telegram)، API (test_api،
+                      test_api_telegram) و مهاجرت دیتابیس (test_migrations)
 ```
 
 ## متن‌ها (prompts)
