@@ -1,6 +1,6 @@
 import {
   api, clientId, describeDuration, fa, fillConfig, formatClock, getConfig,
-  KIND_LABELS, REGISTER_LABELS, renderText, store, tg, toast, upload,
+  KIND_LABELS, REGISTER_LABELS, renderText, session, store, tg, toast, upload,
 } from "/static/js/common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,10 @@ const els = {
   playback: $("playback"),
   shortWarning: $("short-warning"),
   form: $("submit-form"),
+  summary: $("session-summary"),
+  summaryText: $("session-summary-text"),
+  edit: $("session-edit"),
+  fields: $("contributor-fields"),
   name: $("display-name"),
   credit: $("credit"),
   consent: $("consent"),
@@ -42,6 +46,10 @@ let kind = store.get("kind", "");
 // are not greeted by Kubernetes; engineers switch to "tech" once.
 let track = store.get("track", "general") === "tech" ? "tech" : "general";
 let maxDurationS = 420;
+// The consent text this page shows; null until /api/config has answered.
+let consentVersion = null;
+// Whether the name and consent fields are shown although consent was already given.
+let fieldsOpen = false;
 
 let stream = null;
 let recorder = null;
@@ -331,8 +339,49 @@ function restoreContributor() {
   const tgName = tg.user ? [tg.user.first_name, tg.user.last_name].filter(Boolean).join(" ") : "";
   els.name.value = saved ? saved.name || "" : tgName;
   els.credit.checked = !!saved?.credit;
-  els.consent.checked = false; // consent is given again for every recording
+  els.consent.checked = hasSessionConsent();
+  fieldsOpen = false;
+  syncContributorForm();
 }
+
+/** Consent is asked once per session: it is remembered until the tab closes,
+ *  and only for the consent text it was given to. Every upload still carries
+ *  (and the server still stores) its own consent and consent version. */
+function hasSessionConsent() {
+  return consentVersion !== null && session.get("consent") === consentVersion;
+}
+
+/** After the first upload of a session the fields fold into one summary line;
+ *  "تغییر" opens them again to change the name or take the consent back. */
+function syncContributorForm() {
+  const agreed = hasSessionConsent();
+  els.summary.hidden = !agreed;
+  els.formSub.hidden = agreed;
+  els.fields.hidden = agreed && !fieldsOpen;
+  els.edit.setAttribute("aria-expanded", String(!els.fields.hidden));
+  els.edit.textContent = els.fields.hidden ? "تغییر" : "بستن";
+  if (!agreed) return;
+  const name = els.name.value.trim();
+  const who = !name ? "بدون نام" : els.credit.checked ? `نام «${name}» در فهرست مشارکت‌کنندگان می‌آید` : `نام: ${name}`;
+  els.summaryText.textContent = `با انتشار صداهایتان موافقت کرده‌اید · ${who}`;
+}
+
+function openFields() {
+  fieldsOpen = true;
+  syncContributorForm();
+}
+
+els.edit.addEventListener("click", () => {
+  fieldsOpen = !fieldsOpen;
+  syncContributorForm();
+});
+els.name.addEventListener("input", syncContributorForm);
+els.credit.addEventListener("change", syncContributorForm);
+els.consent.addEventListener("change", () => {
+  // Taking the tick off takes the consent back for the rest of the session.
+  if (!els.consent.checked) session.remove("consent");
+  syncContributorForm();
+});
 
 els.form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -341,11 +390,13 @@ els.form.addEventListener("submit", async (e) => {
   const name = els.name.value.trim();
   if (els.credit.checked && !name) {
     showError(els.formError, "برای آمدن نام در فهرست مشارکت‌کنندگان، نام را بنویسید یا تیک را بردارید.");
+    openFields();
     els.name.focus();
     return;
   }
   if (!els.consent.checked) {
     showError(els.formError, "برای ارسال، باید با انتشار صدا موافقت کنید.");
+    openFields();
     els.consent.focus();
     return;
   }
@@ -374,6 +425,8 @@ els.form.addEventListener("submit", async (e) => {
   }
 
   store.set("contributor", { name, credit: els.credit.checked });
+  consentVersion = cfg.consent_version;
+  session.set("consent", consentVersion);
   const count = store.get("count", 0) + 1;
   store.set("count", count);
   updateCount(count);
@@ -402,14 +455,15 @@ function setupTelegramForm() {
   setupTelegramForm();
   syncTrackButtons();
   syncKindButtons();
-  restoreContributor();
   updateCount(store.get("count", 0));
   setState("loading");
   try {
     const cfg = await fillConfig();
     maxDurationS = cfg.max_duration_s;
+    consentVersion = cfg.consent_version;
   } catch {
-    /* defaults are fine */
+    /* defaults are fine; without the consent version, consent is asked again */
   }
+  restoreContributor();
   await loadPrompt();
 })();

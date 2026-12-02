@@ -90,6 +90,13 @@
       <h2 class="section-title" id="form-title">ارسال صدا</h2>
       <p class="section-sub" id="form-sub">ایمیل و ثبت‌نام لازم نیست. نام هم اختیاری است.</p>
 
+      <div class="session-summary" id="session-summary" hidden>
+        <span id="session-summary-text"></span>
+        <button type="button" class="btn btn-quiet" id="session-edit" aria-expanded="false"
+                aria-controls="contributor-fields">تغییر</button>
+      </div>
+
+      <div id="contributor-fields">
       <div class="field">
         <label for="display-name">نام <span class="hint">(اختیاری)</span></label>
         <input class="input" id="display-name" name="display_name" type="text" maxlength="80"
@@ -105,12 +112,14 @@
         <input type="checkbox" id="consent" name="consent" required>
         <span>
           <span class="req" aria-hidden="true">*</span>
-          رضایت می‌دهم این صدا همراه متنش، با مجوز
+          رضایت می‌دهم صداهایی که می‌فرستم همراه متنشان، با مجوز
           <a data-config-href="dataset_license_url" target="_blank" rel="noopener"><bdi data-config="dataset_license">CC-BY-4.0</bdi></a>،
-          به‌صورت یک دیتاست باز روی <bdi>Hugging&nbsp;Face</bdi> منتشر شود.
+          به‌صورت یک دیتاست باز روی <bdi>Hugging&nbsp;Face</bdi> منتشر شوند.
           <a href="/about#privacy" target="_blank">جزئیات</a>
         </span>
       </label>
+      <p class="form-hint">تا وقتی این صفحه را نبسته‌اید، این انتخاب‌ها برای صداهای بعدی هم می‌ماند و لازم نیست دوباره تیک بزنید. هر وقت خواستید می‌توانید عوضشان کنید.</p>
+      </div>
 
       <div class="note note-error" id="form-error" role="alert" hidden></div>
       <div class="progress" id="upload-progress" hidden><span></span></div>

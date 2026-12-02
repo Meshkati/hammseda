@@ -40,7 +40,7 @@ class Settings:
             "DATASET_LICENSE_URL", "https://creativecommons.org/licenses/by/4.0/deed.fa"
         )
     )
-    consent_version: str = field(default_factory=lambda: _env("CONSENT_VERSION", "2026-11-v1"))
+    consent_version: str = field(default_factory=lambda: _env("CONSENT_VERSION", "2026-12-v1"))
     hf_dataset: str = field(
         default_factory=lambda: _env("HF_DATASET", "hammseda/persian-english-codeswitch-speech")
     )
