@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Source of web/og.png, the 1200x630 picture shown in link previews.
+     After changing it, render it again from the repo root:
+       google-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
+         --screenshot=web/og.png scripts/og-image.html -->
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Vazirmatn;src:url("../web/fonts/Vazirmatn-Variable.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px}
+body{font-family:Vazirmatn;background:#f6f5f1;color:#1d1c1a;padding:64px 76px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:22px;font-size:46px;font-weight:800}
+.mark{width:84px;height:84px;border-radius:24px;background:#0f766e;display:grid;place-items:center}
+h1{font-size:74px;font-weight:800;line-height:1.35;letter-spacing:-.5px}
+h1 em{font-style:normal;color:#0f766e}
+.quote{font-size:38px;font-weight:500;color:#1d1c1a;background:#fff;border:2px solid #e5e2da;border-radius:26px;padding:22px 34px;display:inline-block}
+.quote b{color:#0f766e;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:32px;color:#6d6a63;font-weight:500}
+.url{direction:ltr;font-weight:700;color:#0f766e;font-size:36px}
+</style></head><body>
+<div class="brand"><span class="mark"><svg width="56" height="56" viewBox="0 0 32 32"><path d="M7 14v4M11.5 10.5v11M16 7v18M20.5 11v10M25 14.5v3" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></span>هم‌صدا</div>
+<div>
+<h1>صدایتان را به <em>دیتاست باز</em><br>گفتار فارسی‌ـ‌انگلیسی اهدا کنید</h1>
+<div style="margin-top:30px"><span class="quote">«این <b>PR</b> رو قبل از <b>deploy</b> کردن <b>review</b> کن.»</span></div>
+</div>
+<div class="foot"><span>چند جمله بخوانید · بدون ثبت‌نام · آزاد برای همه</span><span class="url">hammseda.ir</span></div>
+</body></html>

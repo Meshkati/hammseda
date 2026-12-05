@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -133,8 +133,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ------------------------------------------------------------------ pages
 
     def make_page(filename: str):
-        def page() -> FileResponse:
-            return FileResponse(settings.web_dir / filename)
+        def page() -> HTMLResponse:
+            # Link-preview crawlers need absolute addresses (og:image, og:url)
+            # and don't run scripts, so the site's address is filled in here.
+            html = (settings.web_dir / filename).read_text(encoding="utf-8")
+            return HTMLResponse(html.replace("{{public_url}}", settings.public_url.rstrip("/")))
 
         return page
 
