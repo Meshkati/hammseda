@@ -27,12 +27,14 @@ CREATE TABLE IF NOT EXISTS {table} (
     up_votes        INTEGER NOT NULL DEFAULT 0,
     down_votes      INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT NOT NULL,
-    source          TEXT NOT NULL DEFAULT 'web'  -- web | telegram
+    source          TEXT NOT NULL DEFAULT 'web', -- web | telegram
+    ref             TEXT                    -- channel label of the link the contributor
+                                            -- arrived by (?ref=linkedin), if any
 );
 """
 
 # Bump when the schema changes, and add a step to migrate().
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS prompts (
@@ -95,8 +97,18 @@ def init_db(path: Path, id_hash_key: str = "") -> None:
 
 def migrate(conn: sqlite3.Connection, id_hash_key: str = "") -> None:
     version = conn.execute("PRAGMA user_version").fetchone()[0]
-    if version >= 2:
-        return
+    if version < 2:
+        _migrate_to_v2(conn, id_hash_key)
+    if version < 3:
+        # v3 adds the channel label. The v2 step builds the table from the
+        # current DDL, so a database that just went through it already has it.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(recordings)")}
+        if "ref" not in cols:
+            conn.execute("ALTER TABLE recordings ADD COLUMN ref TEXT")
+        conn.execute("PRAGMA user_version = 3")
+
+
+def _migrate_to_v2(conn: sqlite3.Connection, id_hash_key: str) -> None:
     # v1 made email optional and added source and tg_user_id (Telegram).
     # v2 stops storing identities: email and tg_user_id are dropped, and the
     # raw Telegram id inside client_id ("tg-123456789") becomes a keyed hash.

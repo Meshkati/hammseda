@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import sqlite3
 import time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -109,3 +110,12 @@ def vote(client, rec_id: str, voter: str | None = None, *, is_valid: bool = True
 def db_bytes(directory: Path) -> bytes:
     """Everything SQLite left on disk: the database plus its WAL, if any."""
     return b"".join(p.read_bytes() for p in sorted(directory.glob("*.sqlite3*")))
+
+
+def stored(data_dir: Path, sql: str) -> list[tuple]:
+    """Rows from the app's database, for what the API itself doesn't show."""
+    db = sqlite3.connect(data_dir / "hamseda.sqlite3")
+    try:
+        return db.execute(sql).fetchall()
+    finally:
+        db.close()

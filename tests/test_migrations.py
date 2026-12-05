@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from app.db import init_db
+from app.db import SCHEMA_VERSION, init_db
 from app.telegram import tg_client_id
 
-from .support import ID_KEY, TELEGRAM_SETTINGS, db_bytes, telegram_headers, vote
+from .support import ID_KEY, TELEGRAM_SETTINGS, db_bytes, record_clip, telegram_headers, vote
 
 OLD_TABLES = """
 CREATE TABLE prompts (id TEXT PRIMARY KEY, domain TEXT NOT NULL, kind TEXT NOT NULL,
@@ -199,6 +199,59 @@ def test_v1_migration_erases_personal_data_from_disk(tmp_path, personal_data):
     init_db(path, ID_KEY)
     # then
     assert personal_data not in db_bytes(tmp_path)
+
+
+# ---------------------------------------------------------------------- v2
+
+V2_TABLES = OLD_TABLES.format(email_null="", v1_cols=", source TEXT NOT NULL DEFAULT 'web'") \
+    .replace(" email TEXT ,", "")
+
+
+def make_v2_db(directory: Path, name: str = "old.sqlite3") -> Path:
+    """Schema v2: no identities, and no channel label yet. One web recording."""
+    return make_old_db(directory / name, V2_TABLES + f"""
+        INSERT INTO recordings VALUES ('r1', 'p1', 'متن', 'a/r1.webm', 'audio/webm', 2000, 3000,
+            'Sara', 1, 'v1', 'CC-BY-4.0', '{SARA_BROWSER}', 'approved', 2, 0, 'now', 'web');
+    """, version=2)
+
+
+def test_v2_migration_keeps_recordings(tmp_path):
+    # given
+    path = make_v2_db(tmp_path)
+    # when
+    init_db(path)
+    # then
+    assert query(path, "SELECT id, display_name, client_id, status, up_votes, source "
+                       "FROM recordings") == [("r1", "Sara", SARA_BROWSER, "approved", 2, "web")]
+
+
+def test_v2_migration_leaves_old_recordings_without_a_channel_label(tmp_path):
+    # given
+    path = make_v2_db(tmp_path)
+    # when
+    init_db(path)
+    # then
+    assert query(path, "SELECT ref FROM recordings") == [(None,)]
+
+
+@pytest.mark.parametrize("make_db", [make_v0_db, make_v2_db])
+def test_migration_ends_at_the_current_schema_version(tmp_path, make_db):
+    # given
+    path = make_db(tmp_path)
+    # when
+    init_db(path)
+    # then
+    assert query(path, "PRAGMA user_version") == [(SCHEMA_VERSION,)]
+
+
+def test_upload_to_a_migrated_v2_database_keeps_its_channel_label(make_client, tmp_path):
+    # given
+    path = make_v2_db(tmp_path / "var", "hamseda.sqlite3")
+    with make_client() as client:
+        # when
+        record_clip(client, ref="linkedin")
+    # then
+    assert query(path, "SELECT ref FROM recordings WHERE id != 'r1'") == [("linkedin",)]
 
 
 def test_migrating_a_migrated_database_changes_nothing(tmp_path):
