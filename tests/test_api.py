@@ -562,7 +562,7 @@ def test_contributor_with_two_clips_is_counted_once(client):
 
 
 # -------------------------------------------------------------------- goal
-# The client's goals are one hour, then five hours, of approved audio.
+# The client's goals are one hour, then five hours, of recorded audio.
 
 def approve(client, rec_id):
     vote(client, rec_id, voter="voter-browser-1")
@@ -576,22 +576,53 @@ def test_goal_is_the_first_one_before_any_recording(client):
     assert (goal["number"], goal["of"], goal["hours"], goal["reached"]) == (1, 2, 1, False)
 
 
+def test_goal_counts_audio_awaiting_votes(client):
+    # given: three minutes of audio nobody has voted on
+    record_clip(client, duration_ms="180000")
+    # when
+    goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert goal["recorded_minutes"] == 3
+
+
 def test_goal_counts_approved_audio(client):
     # given: three minutes of audio, approved
     approve(client, record_clip(client, duration_ms="180000"))
     # when
     goal = client.get("/api/stats").json()["goal"]
     # then
-    assert goal["approved_minutes"] == 3
+    assert goal["recorded_minutes"] == 3
 
 
-def test_goal_reports_audio_awaiting_votes_separately(client):
-    # given: three minutes of audio nobody has voted on
+def test_goal_does_not_count_rejected_audio(client):
+    # given: three minutes of audio, rejected
+    rec_id = record_clip(client, duration_ms="180000")
+    vote(client, rec_id, voter="voter-browser-1", is_valid=False)
+    vote(client, rec_id, voter="voter-browser-2", is_valid=False)
+    # when
+    goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert goal["recorded_minutes"] == 0
+
+
+def test_goal_reports_approved_and_pending_audio_separately(client):
+    # given: two minutes approved, three minutes waiting for votes
+    approve(client, record_clip(client, duration_ms="120000"))
     record_clip(client, duration_ms="180000")
     # when
     goal = client.get("/api/stats").json()["goal"]
     # then
-    assert (goal["approved_minutes"], goal["pending_minutes"]) == (0, 3)
+    assert (goal["approved_minutes"], goal["pending_minutes"]) == (2, 3)
+
+
+def test_goal_is_reached_by_audio_awaiting_votes(make_client):
+    # given: the first goal is three minutes, and three minutes wait for votes
+    with make_client(goal_hours=(0.05, 5.0)) as client:
+        record_clip(client, duration_ms="180000")
+        # when
+        goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert (goal["number"], goal["hours"]) == (2, 5)
 
 
 def test_next_goal_is_shown_once_the_first_is_reached(make_client):

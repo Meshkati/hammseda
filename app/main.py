@@ -90,13 +90,14 @@ class Identity:
 def current_goal(goal_hours: tuple[float, ...], approved_ms: int, pending_ms: int) -> dict | None:
     """The first goal not reached yet (the last one once all are reached).
 
-    Goals count approved audio; the audio still waiting for a vote is reported
-    next to it, so that a recording moves the bar the moment it is sent."""
+    Goals count all recorded audio that wasn't rejected (approved and still
+    waiting for votes), so a recording moves the bar the moment it is sent.
+    The approved and pending parts are reported too."""
     if not goal_hours:
         return None
-    approved_minutes = approved_ms / 60_000
+    recorded_minutes = (approved_ms + pending_ms) / 60_000
     number = next(
-        (i for i, hours in enumerate(goal_hours, 1) if approved_minutes < hours * 60),
+        (i for i, hours in enumerate(goal_hours, 1) if recorded_minutes < hours * 60),
         len(goal_hours),
     )
     hours = goal_hours[number - 1]
@@ -104,8 +105,9 @@ def current_goal(goal_hours: tuple[float, ...], approved_ms: int, pending_ms: in
         "number": number,
         "of": len(goal_hours),
         "hours": int(hours) if hours == int(hours) else hours,
-        "reached": approved_minutes >= hours * 60,
-        "approved_minutes": round(approved_minutes, 1),
+        "reached": recorded_minutes >= hours * 60,
+        "recorded_minutes": round(recorded_minutes, 1),
+        "approved_minutes": round(approved_ms / 60_000, 1),
         "pending_minutes": round(pending_ms / 60_000, 1),
     }
 
