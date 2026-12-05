@@ -126,6 +126,22 @@ def test_start_reply_has_buttons_that_open_the_record_and_validate_pages():
     assert urls == ["https://hammseda.ir/", "https://hammseda.ir/validate"]
 
 
+def test_start_with_a_channel_label_passes_it_on_to_both_pages():
+    # when: the bot was opened from t.me/hammseda_bot?start=linkedin
+    reply = webhook_reply(message_update(text="/start linkedin"), PUBLIC_URL)
+    # then
+    urls = [row[0]["web_app"]["url"] for row in reply["reply_markup"]["inline_keyboard"]]
+    assert urls == ["https://hammseda.ir/?ref=linkedin", "https://hammseda.ir/validate?ref=linkedin"]
+
+
+def test_start_with_an_unusable_channel_label_opens_the_plain_pages():
+    # when
+    reply = webhook_reply(message_update(text="/start a&b=c"), PUBLIC_URL)
+    # then
+    urls = [row[0]["web_app"]["url"] for row in reply["reply_markup"]["inline_keyboard"]]
+    assert urls == ["https://hammseda.ir/", "https://hammseda.ir/validate"]
+
+
 def test_message_in_a_group_is_ignored():
     # when
     reply = webhook_reply(message_update("group", text="/start"), PUBLIC_URL)

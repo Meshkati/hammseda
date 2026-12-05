@@ -63,6 +63,19 @@ export function clientId() {
   return id;
 }
 
+/** Which announcement brought this visitor: links are shared as
+ *  hammseda.ir/?ref=linkedin (inside Telegram: t.me/<bot>?startapp=linkedin).
+ *  The first label a browser arrives with is kept and sent with its recordings,
+ *  so we can tell which channels actually bring voices. It is a channel name,
+ *  never anything about the person. Keep the pattern in sync with app/ref.py. */
+const REF_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/;
+(function rememberRef() {
+  const query = new URLSearchParams(location.search);
+  const ref = (query.get("ref") || query.get("tgWebAppStartParam") || "").trim().toLowerCase();
+  if (REF_RE.test(ref) && !store.get("ref")) store.set("ref", ref);
+})();
+export const refLabel = () => store.get("ref", "") || "";
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
