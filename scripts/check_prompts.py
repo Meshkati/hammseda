@@ -22,10 +22,12 @@ PROMPTS_DIR = ROOT / "data" / "prompts"
 
 KINDS = {
     # kind: (min_words, max_words)
+    # Only sentences are offered: no recording should outlast Whisper's thirty
+    # seconds, and a slip costs the reader one sentence, not a whole text.
+    # Longer texts are cut into sentences that name the original as `parent`.
     "sentence": (6, 35),
-    "paragraph": (45, 160),
-    "long": (180, 700),
 }
+RETIRED_KINDS = {"paragraph", "long"}
 REGISTERS = {"formal", "colloquial"}
 ID_RE = re.compile(r"^[a-z]+-\d{3}$")
 
@@ -66,12 +68,21 @@ def check_item(item: dict) -> list[str]:
     text = item["text"]
     if not ID_RE.match(item["id"]):
         errors.append(f"bad id format {item['id']!r} (expected like 'infra-001')")
-    if item["kind"] not in KINDS:
+    if item["kind"] in RETIRED_KINDS:
+        errors.append(f"kind {item['kind']!r} is no longer used; cut the text into sentences")
+    elif item["kind"] not in KINDS:
         errors.append(f"unknown kind {item['kind']!r}")
     if item["register"] not in REGISTERS:
         errors.append(f"unknown register {item['register']!r}")
 
-    if not LATIN_WORD.search(text):
+    # A sentence cut out of a longer text may be Persian only: the text as a
+    # whole is code-switched, and its plain sentences belong to it.
+    if "parent" in item:
+        if not isinstance(item["parent"], str) or not ID_RE.match(item["parent"]):
+            errors.append("'parent' must be the id of the text this sentence was cut from")
+        elif item["parent"] == item["id"]:
+            errors.append("'parent' can't be the sentence's own id")
+    elif not LATIN_WORD.search(text):
         errors.append("no Latin-script (English) word")
     if DIGITS.search(text):
         errors.append("contains digits; write numbers as words")
@@ -89,14 +100,8 @@ def check_item(item: dict) -> list[str]:
     if text != text.strip() or "  " in text.replace("\n\n", "\n"):
         errors.append("leading/trailing or double spaces")
 
-    paragraphs = [p for p in text.split("\n\n")]
-    if item["kind"] in ("sentence", "paragraph") and "\n" in text:
-        errors.append(f"'{item['kind']}' must be a single line")
-    if item["kind"] == "long":
-        if len(paragraphs) < 2:
-            errors.append("'long' needs at least two paragraphs separated by a blank line")
-        if any(not p.strip() or "\n" in p for p in paragraphs):
-            errors.append("paragraphs must be separated by exactly one blank line")
+    if "\n" in text:
+        errors.append("the text must be a single line")
 
     # Optional credit for the idea behind the text. It is repo metadata only:
     # the site ignores it, so the transcript rules above do not apply to it.

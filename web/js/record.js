@@ -1,12 +1,19 @@
 import {
   api, clientId, describeDuration, fa, fillConfig, formatClock, getConfig,
-  KIND_LABELS, REGISTER_LABELS, renderText, session, store, tg, toast, upload,
+  REGISTER_LABELS, renderText, session, store, tg, toast, upload,
 } from "/static/js/common.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
   trackFilter: $("track-filter"),
-  kindFilter: $("kind-filter"),
+  promptCard: $("prompt-card"),
+  batch: $("batch"),
+  batchLabel: $("batch-label"),
+  batchPips: $("batch-pips"),
+  batchCard: $("batch-card"),
+  batchText: $("batch-text"),
+  batchMore: $("batch-more"),
+  dockSend: $("dock-send"),
   meta: $("prompt-meta"),
   text: $("prompt-text"),
   skip: $("skip-btn"),
@@ -38,10 +45,15 @@ const els = {
 const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/webm", "audio/mp4"];
 const EXT = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a" };
 
-/** @type {"loading"|"idle"|"recording"|"review"|"uploading"} */
+// Sentences come one after another, in batches with a visible end: ten
+// sentences is about two minutes, and a finished batch invites the next one.
+const BATCH_SIZE = 10;
+
+/** @type {"loading"|"idle"|"recording"|"review"|"uploading"|"batch-done"} */
 let state = "loading";
 let prompt = null;
-let kind = store.get("kind", "");
+// Sentences sent in the current batch; kept until the tab closes.
+let batchCount = Math.min(Math.max(0, Number(session.get("batch", 0)) || 0), BATCH_SIZE - 1);
 // "general" (office and business talk) is the default so that non-engineers
 // are not greeted by Kubernetes; engineers switch to "tech" once.
 let track = store.get("track", "general") === "tech" ? "tech" : "general";
@@ -68,7 +80,7 @@ function setState(next) {
   state = next;
   const recording = state === "recording";
   els.record.classList.toggle("is-recording", recording);
-  els.record.disabled = state === "loading" || state === "uploading" || !prompt;
+  els.record.disabled = state === "loading" || state === "uploading" || state === "batch-done" || !prompt;
   els.record.setAttribute(
     "aria-label",
     recording ? "پایان ضبط" : state === "review" ? "ضبط دوباره" : "شروع ضبط",
@@ -79,21 +91,32 @@ function setState(next) {
   els.form.hidden = els.reviewCard.hidden;
   els.submit.disabled = state === "uploading";
   els.progress.hidden = state !== "uploading";
+  // While a take waits to be sent, the dock offers "send" where the meter was,
+  // so that record, stop and send are all under the same thumb.
+  els.dockSend.hidden = els.reviewCard.hidden;
+  els.dockSend.disabled = state === "uploading";
+  els.meter.hidden = !els.dockSend.hidden;
+  els.promptCard.hidden = state === "batch-done";
+  els.batchCard.hidden = state !== "batch-done";
   tg.setClosingConfirmation(state === "recording" || state === "review" || state === "uploading");
 
   if (state === "recording") {
     els.dockTitle.textContent = "در حال ضبط…";
-    els.dockSub.textContent = "بعد از خواندن کل متن، دوباره دکمه را بزنید";
+    els.dockSub.textContent = "بعد از خواندن جمله، دوباره دکمه را بزنید";
   } else if (state === "review") {
     els.dockTitle.textContent = "ضبط تمام شد";
-    els.dockSub.textContent = "گوش بدهید و ارسال کنید، یا دوباره ضبط کنید";
+    els.dockSub.textContent = "ارسال کنید، یا دوباره ضبط کنید";
     els.timer.textContent = formatClock(take.durationMs / 1000);
+  } else if (state === "batch-done") {
+    els.dockTitle.textContent = "یک دسته تمام شد";
+    els.dockSub.textContent = "هر وقت خواستید ادامه بدهید";
+    els.timer.textContent = formatClock(0);
   } else if (state === "uploading") {
     els.dockTitle.textContent = "در حال ارسال…";
     els.dockSub.textContent = "چند لحظه صبر کنید";
   } else {
     els.dockTitle.textContent = "آماده‌ی ضبط";
-    if (tg.active) els.dockSub.textContent = "دکمه را بزنید و متن را بخوانید";
+    if (tg.active) els.dockSub.textContent = "دکمه را بزنید و جمله را بخوانید";
     else els.dockSub.innerHTML = "دکمه را بزنید یا <kbd>Space</kbd>";
     els.timer.textContent = formatClock(0);
   }
@@ -112,14 +135,14 @@ async function loadPrompt() {
   els.text.classList.add("is-loading");
   const params = new URLSearchParams();
   if (prompt) params.set("exclude", prompt.id);
-  if (kind) params.set("kind", kind);
+  params.set("kind", "sentence"); // every recording stays well under thirty seconds
   params.set("track", track);
   try {
     prompt = await api(`/api/prompts/next?${params}`);
     renderText(els.text, prompt.text);
     els.text.classList.remove("is-loading");
     els.meta.replaceChildren(
-      ...[KIND_LABELS[prompt.kind], REGISTER_LABELS[prompt.register], describeDuration(prompt.est_seconds)].map(
+      ...[REGISTER_LABELS[prompt.register], describeDuration(prompt.est_seconds)].map(
         (label) => Object.assign(document.createElement("span"), { className: "chip", textContent: label }),
       ),
     );
@@ -128,8 +151,35 @@ async function loadPrompt() {
     renderText(els.text, err.message);
     els.meta.replaceChildren();
   }
+  renderBatch();
   setState("idle");
 }
+
+function renderBatch() {
+  const current = batchCount + 1;
+  els.batchLabel.textContent = `جمله‌ی ${fa(current)} از ${fa(BATCH_SIZE)}`;
+  els.batch.setAttribute("aria-label", els.batchLabel.textContent);
+  els.batchPips.replaceChildren(
+    ...Array.from({ length: BATCH_SIZE }, (_, i) =>
+      Object.assign(document.createElement("span"), {
+        className: i < batchCount ? "pip is-done" : i === batchCount ? "pip is-current" : "pip",
+      }),
+    ),
+  );
+}
+
+function finishBatch(total) {
+  batchCount = 0;
+  session.set("batch", 0);
+  els.batchText.textContent =
+    total > BATCH_SIZE
+      ? `ده جمله‌ی دیگر خواندید؛ تا حالا ${fa(total)} جمله. ممنون که هم‌صدا هستید!`
+      : "ده جمله خواندید. ممنون که هم‌صدا هستید! اگر حوصله دارید، ده جمله‌ی دیگر هم بخوانید.";
+  setState("batch-done");
+  els.batchMore.focus();
+}
+
+els.batchMore.addEventListener("click", () => loadPrompt());
 
 function confirmDiscard() {
   return state !== "review" || confirm("صدای ضبط‌شده ارسال نشده است. آن را دور بریزیم؟");
@@ -146,18 +196,6 @@ els.trackFilter.addEventListener("click", (e) => {
   track = btn.dataset.track;
   store.set("track", track);
   syncTrackButtons();
-  loadPrompt();
-});
-
-function syncKindButtons() {
-  els.kindFilter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
-}
-els.kindFilter.addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-kind]");
-  if (!btn || btn.dataset.kind === kind || !confirmDiscard()) return;
-  kind = btn.dataset.kind;
-  store.set("kind", kind);
-  syncKindButtons();
   loadPrompt();
 });
 
@@ -215,9 +253,9 @@ async function startRecording() {
   recorder.onstop = finishRecording;
   recorder.start(1000);
   startedAt = performance.now();
+  setState("recording"); // first: it puts the meter back where "send" was
   startMeter();
   tickTimer = setInterval(tick, 200);
-  setState("recording");
 }
 
 function tick() {
@@ -264,11 +302,19 @@ els.record.addEventListener("click", () => {
   else if (state === "idle" || state === "review") startRecording();
 });
 
+els.dockSend.addEventListener("click", () => els.form.requestSubmit());
+
+// Space records and stops; Enter sends the take. With both, a batch can be
+// read without touching the mouse.
 document.addEventListener("keydown", (e) => {
-  if (e.code !== "Space" || e.repeat) return;
-  if (e.target.closest("input, textarea, button, a, audio, select, summary")) return;
-  e.preventDefault();
-  els.record.click();
+  if (e.repeat || e.target.closest("input, textarea, button, a, audio, select, summary")) return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    els.record.click();
+  } else if (e.key === "Enter" && state === "review") {
+    e.preventDefault();
+    els.form.requestSubmit();
+  }
 });
 
 window.addEventListener("beforeunload", (e) => {
@@ -430,16 +476,23 @@ els.form.addEventListener("submit", async (e) => {
   const count = store.get("count", 0) + 1;
   store.set("count", count);
   updateCount(count);
-  toast("ممنون! صدای شما ثبت شد.");
   restoreContributor();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  batchCount += 1;
+  if (batchCount >= BATCH_SIZE) {
+    discardTake();
+    finishBatch(count);
+    return;
+  }
+  session.set("batch", batchCount);
+  toast("ثبت شد. جمله‌ی بعد:");
   await loadPrompt();
 });
 
 function updateCount(count) {
   if (count > 0) {
     const where = tg.active ? "" : " از این مرورگر";
-    els.introSub.textContent = `تا حالا ${fa(count)} متن${where} خوانده‌اید. ممنون که هم‌صدا هستید!`;
+    els.introSub.textContent = `تا حالا ${fa(count)} جمله${where} خوانده‌اید. ممنون که هم‌صدا هستید!`;
   }
 }
 
@@ -454,7 +507,6 @@ function setupTelegramForm() {
 (async function init() {
   setupTelegramForm();
   syncTrackButtons();
-  syncKindButtons();
   updateCount(store.get("count", 0));
   setState("loading");
   try {
