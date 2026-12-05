@@ -19,6 +19,7 @@ def make_client(tmp_path):
             "data_dir": tmp_path / "var",
             "prompts_dir": write_prompts(tmp_path / "prompts"),
             "uploads_per_hour": 0,
+            "uploads_per_ip_per_hour": 0,
             "votes_per_hour": 0,
             "votes_to_decide": 2,
             "min_duration_s": 1,
