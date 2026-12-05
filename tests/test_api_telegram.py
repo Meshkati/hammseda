@@ -7,7 +7,7 @@ from app.telegram import tg_client_id
 
 from .support import (
     ID_KEY, OGG_AUDIO, TELEGRAM_SETTINGS, WEBHOOK_SECRET, db_bytes, make_init_data, next_clip,
-    record_clip, telegram_headers, vote,
+    record_clip, telegram_headers, upload, vote,
 )
 
 
@@ -187,3 +187,25 @@ def test_webhook_with_the_right_secret_answers_with_the_bot_reply(client):
                            headers={"X-Telegram-Bot-Api-Secret-Token": WEBHOOK_SECRET})
     # then
     assert response.json()["method"] == "sendMessage"
+
+
+# -------------------------------------------------------------- rate limits
+
+def test_telegram_account_at_its_upload_limit_is_refused(make_client):
+    # given
+    with make_client(**TELEGRAM_SETTINGS, uploads_per_hour=1) as client:
+        record_as_telegram_user(client, 1001)
+        # when
+        response = upload(client, headers=telegram_headers(1001), client_id="")
+    # then
+    assert response.status_code == 429
+
+
+def test_telegram_account_at_its_upload_limit_does_not_block_another_account(make_client):
+    # given
+    with make_client(**TELEGRAM_SETTINGS, uploads_per_hour=1) as client:
+        record_as_telegram_user(client, 1001)
+        # when
+        response = upload(client, headers=telegram_headers(2002), client_id="")
+    # then
+    assert response.status_code == 201

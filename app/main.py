@@ -49,6 +49,8 @@ EXT_MIME = {"webm": "audio/webm", "ogg": "audio/ogg", "m4a": "audio/mp4", "wav":
 class RateLimiter:
     """In-memory sliding-window limiter. Good enough for a single process."""
 
+    MAX_KEYS = 10_000
+
     def __init__(self) -> None:
         self._hits: dict[tuple[str, str], deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
@@ -58,6 +60,9 @@ class RateLimiter:
             return
         now = time.monotonic()
         with self._lock:
+            if len(self._hits) > self.MAX_KEYS:  # forget keys idle for an hour
+                for k in [k for k, q in self._hits.items() if not q or now - q[-1] > 3600]:
+                    del self._hits[k]
             q = self._hits[(bucket, key)]
             while q and now - q[0] > 3600:
                 q.popleft()
@@ -265,8 +270,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         audio: UploadFile = File(...),
         db: sqlite3.Connection = Depends(get_db),
     ) -> dict:
-        limiter.check("upload", client_ip(request), settings.uploads_per_hour)
+        limiter.check("upload-ip", client_ip(request), settings.uploads_per_ip_per_hour)
         who = identify(request, client_id)
+        limiter.check("upload", who.client_id, settings.uploads_per_hour)
 
         display_name = " ".join(display_name.split())[:MAX_NAME_LEN]
         if credit_opt_in and not display_name:
