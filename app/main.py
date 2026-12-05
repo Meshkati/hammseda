@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+import shutil
 import sqlite3
 import threading
 import time
@@ -22,6 +23,7 @@ from pydantic import BaseModel
 from .assets import Assets
 from .config import Settings
 from .db import connect, init_db, now_iso
+from .limits import BodySizeLimit
 from .ref import clean_ref
 from .prompts import GENERAL_DOMAINS, load_prompt_files, sync_prompts
 from .telegram import (
@@ -108,6 +110,10 @@ def current_goal(goal_hours: tuple[float, ...], approved_ms: int, pending_ms: in
     }
 
 
+def disk_free_mb(path) -> float:
+    return shutil.disk_usage(path).free / (1024 * 1024)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     if settings.tg_bot_token and len(settings.id_hash_key) < MIN_ID_HASH_KEY_LEN:
@@ -130,6 +136,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="Hamseda", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
+    # The audio file plus 1 MB for the other form fields and multipart framing.
+    app.add_middleware(BodySizeLimit, max_bytes=(settings.max_upload_mb + 1) * 1024 * 1024)
 
     def get_db() -> Iterator[sqlite3.Connection]:
         conn = connect(settings.db_path)
@@ -317,6 +325,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limiter.check("upload-ip", client_ip(request), settings.uploads_per_ip_per_hour)
         who = identify(request, client_id)
         limiter.check("upload", who.client_id, settings.uploads_per_hour)
+        if disk_free_mb(settings.data_dir) < settings.min_free_disk_mb:
+            log.error("refusing upload: less than %d MB free in %s",
+                      settings.min_free_disk_mb, settings.data_dir)
+            raise HTTPException(507, "فضای ذخیره‌سازی سرور پر است؛ کمی بعد دوباره تلاش کنید.")
 
         display_name = " ".join(display_name.split())[:MAX_NAME_LEN]
         if credit_opt_in and not display_name:

@@ -31,6 +31,9 @@ class Settings:
     web_dir: Path = ROOT / "web"
 
     max_upload_mb: int = field(default_factory=lambda: int(_env("MAX_UPLOAD_MB", "20")))
+    # Uploads are refused (507) once the data disk has less free space than this,
+    # so a flood of uploads can't fill the disk and take the database down with it.
+    min_free_disk_mb: int = field(default_factory=lambda: int(_env("MIN_FREE_DISK_MB", "1024")))
     min_duration_s: float = field(default_factory=lambda: float(_env("MIN_DURATION_S", "1")))
     max_duration_s: int = field(default_factory=lambda: int(_env("MAX_DURATION_S", "420")))
     # A clip is approved/rejected once one side has this many votes and leads.
