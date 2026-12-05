@@ -1,5 +1,6 @@
 """The web app as a browser uses it: pages, prompts, uploads, validation."""
 import json
+import re
 
 import pytest
 
@@ -27,7 +28,7 @@ def test_page_link_preview_points_at_the_public_address(make_client, path):
         # when
         html = client.get(path).text
     # then
-    assert '<meta property="og:image" content="https://example.org/static/og.png">' in html
+    assert re.search(r'<meta property="og:image" content="https://example\.org/static/og\.png\?v=\w+">', html)
     assert "{{public_url}}" not in html
 
 
@@ -38,28 +39,89 @@ def test_link_preview_image_is_served_as_png(client):
     assert response.headers["content-type"] == "image/png"
 
 
-@pytest.mark.parametrize("path", ["/static/css/style.css", "/static/js/record.js"])
-def test_scripts_and_styles_are_kept_for_five_minutes(client, path):
+# ----------------------------------------------------------------- caching
+# Pages are revalidated on every load; the files they name carry a hash of
+# their content and are kept for a year. See app/assets.py.
+
+def versioned_urls(text: str) -> dict[str, str]:
+    """{"/static/js/record.js": "3f9a1c2b0d", ...} for every versioned address in text."""
+    return dict(re.findall(r"(/static/[\w./-]+)\?v=(\w+)", text))
+
+
+def test_page_names_its_scripts_and_styles_by_version(client):
     # when
-    response = client.get(path)
+    urls = versioned_urls(client.get("/").text)
+    # then
+    assert {"/static/css/style.css", "/static/js/record.js", "/static/js/common.js"} <= urls.keys()
+
+
+def test_script_names_the_scripts_it_imports_by_version(client):
+    # when
+    urls = versioned_urls(client.get("/static/js/common.js").text)
+    # then
+    assert "/static/js/telegram.js" in urls
+
+
+def test_page_is_revalidated_on_every_load(client):
+    # when
+    response = client.get("/")
+    # then
+    assert (response.headers["cache-control"], "etag" in response.headers) == ("no-cache", True)
+
+
+def test_unchanged_page_is_answered_with_not_modified(client):
+    # given
+    etag = client.get("/").headers["etag"]
+    # when
+    response = client.get("/", headers={"If-None-Match": etag})
+    # then
+    assert response.status_code == 304
+
+
+def test_file_at_its_current_version_is_kept_for_a_year(client):
+    # given
+    version = versioned_urls(client.get("/").text)["/static/js/record.js"]
+    # when
+    response = client.get(f"/static/js/record.js?v={version}")
+    # then
+    assert response.headers["cache-control"] == "public, max-age=31536000, immutable"
+
+
+@pytest.mark.parametrize("query", ["", "?v=old0000000"])
+def test_file_without_its_current_version_is_kept_only_briefly(client, query):
+    # when
+    response = client.get(f"/static/js/record.js{query}")
     # then
     assert response.headers["cache-control"] == "public, max-age=300"
 
 
-def test_font_is_kept_for_good(client):
+def test_binary_file_is_served_with_its_type(client):
     # when
     response = client.get("/static/fonts/Vazirmatn-Variable.woff2")
     # then
-    assert "immutable" in response.headers["cache-control"]
+    assert (response.status_code, response.headers["content-type"]) == (200, "font/woff2")
 
 
-def test_unchanged_script_is_answered_with_not_modified(client):
-    # given
-    etag = client.get("/static/js/record.js").headers["etag"]
+@pytest.mark.parametrize("path", ["/", "/static/og.png"])
+def test_page_and_preview_image_answer_head_requests(client, path):
     # when
-    response = client.get("/static/js/record.js", headers={"If-None-Match": etag})
+    response = client.head(path)
     # then
-    assert response.status_code == 304
+    assert response.status_code == 200
+
+
+def test_unknown_static_file_is_not_found(client):
+    # when
+    response = client.get("/static/js/missing.js")
+    # then
+    assert response.status_code == 404
+
+
+def test_api_answers_are_not_stored(client):
+    # when
+    response = client.get("/api/stats")
+    # then
+    assert response.headers["cache-control"] == "no-store"
 
 
 # ----------------------------------------------------------------- prompts
