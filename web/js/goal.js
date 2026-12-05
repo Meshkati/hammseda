@@ -1,6 +1,6 @@
-// The goal bar: a thin progress bar under one short line, "هدف اول: ۸ دقیقه
-// از ۱ ساعت". Any page with a [data-goal] element gets one. Only approved
-// audio counts.
+// The goal bar: a thin progress bar under one short line, "هدف اول: ۲۴ دقیقه
+// از ۱ ساعت". Any page with a [data-goal] element gets one. All recorded
+// audio counts (not only approved), so a sent clip moves the bar at once.
 import { api, fa } from "/static/js/common.js";
 
 const ORDINALS = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم"];
@@ -16,17 +16,17 @@ export function describeMinutes(minutes) {
   return m ? `${fa(h)} ساعت و ${fa(m)} دقیقه` : `${fa(h)} ساعت`;
 }
 
-/** One thin bar with one short line above it: "هدف اول · ۸ از ۶۰ دقیقه".
- *  Only approved audio counts; the bar is the whole message. */
+/** One thin bar with one short line above it: "هدف اول: ۲۴ دقیقه از ۱ ساعت".
+ *  Recorded audio counts (approved or waiting for votes, not rejected). */
 function render(el, goal) {
   if (!goal) {
     el.hidden = true;
     return;
   }
   const target = goal.hours * 60;
-  const percent = Math.min(100, (goal.approved_minutes / target) * 100);
+  const percent = Math.min(100, (goal.recorded_minutes / target) * 100);
   const name = goal.of > 1 && ORDINALS[goal.number - 1] ? `هدف ${ORDINALS[goal.number - 1]}` : "هدف";
-  const label = `${name}: ${describeMinutes(goal.approved_minutes)} از ${fa(goal.hours)} ساعت`;
+  const label = `${name}: ${describeMinutes(goal.recorded_minutes)} از ${fa(goal.hours)} ساعت`;
 
   const text = document.createElement("div");
   text.className = "goal-label";
