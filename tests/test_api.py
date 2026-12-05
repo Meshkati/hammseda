@@ -18,6 +18,24 @@ def test_page_is_served(client, path):
     assert response.status_code == 200
 
 
+@pytest.mark.parametrize("path", ["/", "/validate", "/about"])
+def test_page_link_preview_points_at_the_public_address(make_client, path):
+    # given
+    with make_client(public_url="https://example.org/") as client:
+        # when
+        html = client.get(path).text
+    # then
+    assert '<meta property="og:image" content="https://example.org/static/og.png">' in html
+    assert "{{public_url}}" not in html
+
+
+def test_link_preview_image_is_served_as_png(client):
+    # when
+    response = client.get("/static/og.png")
+    # then
+    assert response.headers["content-type"] == "image/png"
+
+
 # ----------------------------------------------------------------- prompts
 # Prompts with fewer recordings come first (see the first test). The filter
 # tests below record a clip for the expected prompt first, so if the filter
