@@ -25,6 +25,12 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/css/style.css">
+  <!-- The scripts import each other; preloading them all at once saves the
+       round trips of finding them one by one. -->
+  <link rel="modulepreload" href="/static/js/common.js">
+  <link rel="modulepreload" href="/static/js/telegram.js">
+  <link rel="modulepreload" href="/static/js/record.js">
+  <link rel="modulepreload" href="/static/js/goal.js">
 </head>
 <body class="has-dock">
   <header class="site-header">

@@ -511,13 +511,16 @@ function setupTelegramForm() {
   syncTrackButtons();
   updateCount(store.get("count", 0));
   setState("loading");
-  try {
-    const cfg = await fillConfig();
-    maxDurationS = cfg.max_duration_s;
-    consentVersion = cfg.consent_version;
-  } catch {
-    /* defaults are fine; without the consent version, consent is asked again */
-  }
-  restoreContributor();
-  await loadPrompt();
+  // The sentence doesn't depend on the config: ask for both at once, so the
+  // page waits for one round trip to the server instead of two.
+  const config = fillConfig().then(
+    (cfg) => {
+      maxDurationS = cfg.max_duration_s;
+      consentVersion = cfg.consent_version;
+    },
+    () => {
+      /* defaults are fine; without the consent version, consent is asked again */
+    },
+  );
+  await Promise.all([config.then(restoreContributor), loadPrompt()]);
 })();

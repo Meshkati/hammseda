@@ -1,6 +1,6 @@
-// The goal bar: "هدف اول: ۱ ساعت · تا الان ۱۸ دقیقه". Any page with a
-// [data-goal] element gets one. Goals count approved audio; audio still
-// waiting for a vote is drawn as a lighter stretch of the same bar.
+// The goal bar: a thin progress bar under one short line, "هدف اول: ۸ دقیقه
+// از ۱ ساعت". Any page with a [data-goal] element gets one. Only approved
+// audio counts.
 import { api, fa } from "/static/js/common.js";
 
 const ORDINALS = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم"];
@@ -16,49 +16,34 @@ export function describeMinutes(minutes) {
   return m ? `${fa(h)} ساعت و ${fa(m)} دقیقه` : `${fa(h)} ساعت`;
 }
 
-const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
-
+/** One thin bar with one short line above it: "هدف اول · ۸ از ۶۰ دقیقه".
+ *  Only approved audio counts; the bar is the whole message. */
 function render(el, goal) {
   if (!goal) {
     el.hidden = true;
     return;
   }
   const target = goal.hours * 60;
-  const approved = Math.min(100, (goal.approved_minutes / target) * 100);
-  const pending = Math.min(100 - approved, (goal.pending_minutes / target) * 100);
+  const percent = Math.min(100, (goal.approved_minutes / target) * 100);
   const name = goal.of > 1 && ORDINALS[goal.number - 1] ? `هدف ${ORDINALS[goal.number - 1]}` : "هدف";
+  const label = `${name}: ${describeMinutes(goal.approved_minutes)} از ${fa(goal.hours)} ساعت`;
 
-  const head = document.createElement("div");
-  head.className = "goal-head";
-  head.append(
-    span("goal-title", goal.reached ? `به ${name} رسیدیم: ${fa(goal.hours)} ساعت صدای تأییدشده 🎉` : `${name}: ${fa(goal.hours)} ساعت صدای تأییدشده`),
-    span("goal-now", `تا الان ${describeMinutes(goal.approved_minutes)}`),
-  );
+  const text = document.createElement("div");
+  text.className = "goal-label";
+  text.textContent = goal.reached ? `${label} 🎉` : label;
 
   const bar = document.createElement("div");
   bar.className = "goal-bar";
   bar.setAttribute("role", "progressbar");
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", "100");
-  bar.setAttribute("aria-valuenow", String(Math.round(approved)));
-  bar.setAttribute("aria-label", `${name}: ${describeMinutes(goal.approved_minutes)} از ${fa(goal.hours)} ساعت`);
-  const done = span("goal-done", "");
-  done.style.width = `${approved}%`;
-  const waiting = span("goal-waiting", "");
-  waiting.style.width = `${pending}%`;
-  bar.append(done, waiting);
+  bar.setAttribute("aria-valuenow", String(Math.round(percent)));
+  bar.setAttribute("aria-label", label);
+  const fill = document.createElement("span");
+  fill.style.width = `${percent}%`;
+  bar.append(fill);
 
-  const parts = [head, bar];
-  if (goal.pending_minutes > 0) {
-    const note = document.createElement("p");
-    note.className = "goal-note";
-    note.append(span("goal-swatch", ""), `${describeMinutes(goal.pending_minutes)} هم در انتظار بررسی است. `);
-    if (location.pathname !== "/validate") {
-      note.append(Object.assign(document.createElement("a"), { href: "/validate", textContent: "در بررسی کمک کنید" }));
-    }
-    parts.push(note);
-  }
-  el.replaceChildren(...parts);
+  el.replaceChildren(text, bar);
   el.hidden = false;
 }
 
