@@ -28,8 +28,17 @@ class Settings:
     # A clip is approved/rejected once one side has this many votes and leads.
     votes_to_decide: int = field(default_factory=lambda: int(_env("VOTES_TO_DECIDE", "2")))
 
-    # Simple per-IP rate limits (requests per hour). 0 disables.
-    uploads_per_hour: int = field(default_factory=lambda: int(_env("UPLOADS_PER_HOUR", "60")))
+    # Rate limits (requests per hour). 0 disables.
+    # Uploads are counted per contributor (browser id or Telegram account), so
+    # colleagues behind one office address don't use up each other's share.
+    uploads_per_hour: int = field(default_factory=lambda: int(_env("UPLOADS_PER_HOUR", "120")))
+    # Browser ids are free to make up, so one address is also capped as a whole.
+    # Keep it several times the per-contributor limit: offices and mobile
+    # carriers put many people behind one address.
+    uploads_per_ip_per_hour: int = field(
+        default_factory=lambda: int(_env("UPLOADS_PER_IP_PER_HOUR", "600"))
+    )
+    # Votes are counted per address.
     votes_per_hour: int = field(default_factory=lambda: int(_env("VOTES_PER_HOUR", "600")))
 
     # What contributors agree to. Changing the license or the consent wording

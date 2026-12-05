@@ -198,6 +198,53 @@ def test_upload_with_an_unusable_channel_label_is_accepted_without_it(client, tm
     assert stored(tmp_path / "var", "SELECT ref FROM recordings") == [(None,)]
 
 
+# ------------------------------------------------------------- rate limits
+# The test client always calls from one address, like colleagues in an office.
+
+def test_upload_beyond_the_contributor_limit_is_refused(make_client):
+    # given
+    with make_client(uploads_per_hour=2) as client:
+        record_clip(client, client_id="sara-browser")
+        record_clip(client, client_id="sara-browser")
+        # when
+        response = upload(client, client_id="sara-browser")
+    # then
+    assert response.status_code == 429
+
+
+def test_contributor_at_their_limit_does_not_block_others_at_the_same_address(make_client):
+    # given
+    with make_client(uploads_per_hour=2) as client:
+        record_clip(client, client_id="sara-browser")
+        record_clip(client, client_id="sara-browser")
+        # when
+        response = upload(client, client_id="ali-browser")
+    # then
+    assert response.status_code == 201
+
+
+def test_upload_beyond_the_address_limit_is_refused_for_a_new_contributor(make_client):
+    # given
+    with make_client(uploads_per_ip_per_hour=2) as client:
+        record_clip(client, client_id="sara-browser")
+        record_clip(client, client_id="ali-browser")
+        # when
+        response = upload(client, client_id="mina-browser")
+    # then
+    assert response.status_code == 429
+
+
+def test_vote_beyond_the_address_limit_is_refused(make_client):
+    # given
+    with make_client(votes_per_hour=1) as client:
+        first, second = record_clip(client), record_clip(client)
+        vote(client, first, "voter-browser")
+        # when
+        response = vote(client, second, "voter-browser")
+    # then
+    assert response.status_code == 429
+
+
 # -------------------------------------------------------------- validation
 
 def test_author_is_not_offered_their_own_clip(client):
