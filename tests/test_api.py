@@ -1,7 +1,7 @@
 """The web app as a browser uses it: pages, prompts, uploads, validation."""
 import pytest
 
-from .support import FAKE_WEBM, PROMPTS, next_clip, record_clip, upload, vote
+from .support import FAKE_WEBM, PROMPTS, next_clip, record_clip, stored, upload, vote
 
 
 def next_prompt(client, **params):
@@ -16,6 +16,24 @@ def test_page_is_served(client, path):
     response = client.get(path)
     # then
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/", "/validate", "/about"])
+def test_page_link_preview_points_at_the_public_address(make_client, path):
+    # given
+    with make_client(public_url="https://example.org/") as client:
+        # when
+        html = client.get(path).text
+    # then
+    assert '<meta property="og:image" content="https://example.org/static/og.png">' in html
+    assert "{{public_url}}" not in html
+
+
+def test_link_preview_image_is_served_as_png(client):
+    # when
+    response = client.get("/static/og.png")
+    # then
+    assert response.headers["content-type"] == "image/png"
 
 
 # ----------------------------------------------------------------- prompts
@@ -137,6 +155,45 @@ def test_upload_whose_bytes_are_not_audio_is_rejected(client):
     response = upload(client, audio=not_audio)
     # then
     assert response.status_code == 400
+
+
+# ----------------------------------------------------------- channel labels
+# Links are shared as /?ref=<channel>; the label travels with each upload.
+
+def test_upload_keeps_the_channel_label_it_came_with(client, tmp_path):
+    # when
+    record_clip(client, ref="linkedin")
+    # then
+    assert stored(tmp_path / "var", "SELECT ref FROM recordings") == [("linkedin",)]
+
+
+def test_channel_label_is_stored_in_lower_case(client, tmp_path):
+    # when
+    record_clip(client, ref="LinkedIn")
+    # then
+    assert stored(tmp_path / "var", "SELECT ref FROM recordings") == [("linkedin",)]
+
+
+def test_upload_without_a_channel_label_has_none(client, tmp_path):
+    # when
+    record_clip(client)
+    # then
+    assert stored(tmp_path / "var", "SELECT ref FROM recordings") == [(None,)]
+
+
+@pytest.mark.parametrize("label", [
+    pytest.param("two words", id="space"),
+    pytest.param("<script>", id="markup"),
+    pytest.param("a" * 33, id="too-long"),
+    pytest.param("-dash-first", id="leading-dash"),
+    pytest.param("کانال", id="not-latin"),
+])
+def test_upload_with_an_unusable_channel_label_is_accepted_without_it(client, tmp_path, label):
+    # when
+    response = upload(client, ref=label)
+    # then
+    assert response.status_code == 201
+    assert stored(tmp_path / "var", "SELECT ref FROM recordings") == [(None,)]
 
 
 # ------------------------------------------------------------- rate limits

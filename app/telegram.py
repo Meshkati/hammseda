@@ -19,6 +19,8 @@ import time
 from dataclasses import dataclass
 from urllib.parse import parse_qsl
 
+from .ref import clean_ref
+
 INIT_DATA_HEADER = "X-Telegram-Init-Data"
 WEBHOOK_SECRET_HEADER = "X-Telegram-Bot-Api-Secret-Token"
 # Prefix of the client_id given to Telegram users. Browsers may not use it, so
@@ -123,14 +125,19 @@ def webhook_reply(update: dict, public_url: str) -> dict:
     if chat.get("type") != "private" or "text" not in msg:
         return {}
     base = public_url.rstrip("/")
+    # t.me/<bot>?start=linkedin arrives as "/start linkedin": pass the channel
+    # label on to the site, which stores it with the recordings (see app/ref.py).
+    command, _, payload = msg["text"].strip().partition(" ")
+    ref = clean_ref(payload) if command.split("@")[0] == "/start" else None
+    query = f"?ref={ref}" if ref else ""
     return {
         "method": "sendMessage",
         "chat_id": chat["id"],
         "text": WELCOME_TEXT,
         "reply_markup": {
             "inline_keyboard": [
-                [{"text": "🎙 ضبط صدا", "web_app": {"url": f"{base}/"}}],
-                [{"text": "🎧 بررسی صداها", "web_app": {"url": f"{base}/validate"}}],
+                [{"text": "🎙 ضبط صدا", "web_app": {"url": f"{base}/{query}"}}],
+                [{"text": "🎧 بررسی صداها", "web_app": {"url": f"{base}/validate{query}"}}],
             ]
         },
     }
