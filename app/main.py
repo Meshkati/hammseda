@@ -1,6 +1,7 @@
 """Hamseda web app: serves the static frontend and a small JSON API."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 import sqlite3
@@ -15,10 +16,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
+from .assets import Assets
 from .config import Settings
 from .db import connect, init_db, now_iso
 from .ref import clean_ref
@@ -160,34 +161,63 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return request.client.host if request.client else "unknown"
 
     # ------------------------------------------------------------------ pages
+    # Caching, the way front-end builds do it (see app/assets.py):
+    # - pages are always revalidated (no-cache + ETag): a deploy shows up on the
+    #   next load, and an unchanged page costs only a short 304;
+    # - files under /static/ are named by their content (?v=<hash>), so they
+    #   are kept for a year and never asked for again until they change;
+    # - API answers are never stored.
+
+    assets = Assets(settings.web_dir)
+    PAGE_CACHE = "no-cache"
+    VERSIONED_CACHE = "public, max-age=31536000, immutable"
+    # An address without the current version (an old page still open, or a
+    # link-preview crawler): keep it briefly, then ask again.
+    UNVERSIONED_CACHE = "public, max-age=300"
 
     def make_page(filename: str):
-        def page() -> HTMLResponse:
+        def page(request: Request) -> Response:
             # Link-preview crawlers need absolute addresses (og:image, og:url)
             # and don't run scripts, so the site's address is filled in here.
-            html = (settings.web_dir / filename).read_text(encoding="utf-8")
-            return HTMLResponse(html.replace("{{public_url}}", settings.public_url.rstrip("/")))
+            html = assets.page(filename).replace("{{public_url}}", settings.public_url.rstrip("/"))
+            body = html.encode("utf-8")
+            etag = f'"{hashlib.sha256(body).hexdigest()[:16]}"'
+            headers = {"ETag": etag, "Cache-Control": PAGE_CACHE}
+            if etag in request.headers.get("if-none-match", ""):
+                return Response(status_code=304, headers=headers)
+            return Response(body, media_type="text/html; charset=utf-8", headers=headers)
 
         return page
 
     pages = {"/": "index.html", "/validate": "validate.html", "/about": "about.html"}
     for route, filename in pages.items():
-        app.add_api_route(route, make_page(filename), methods=["GET"], include_in_schema=False)
+        app.add_api_route(route, make_page(filename), methods=["GET", "HEAD"], include_in_schema=False)
 
-    app.mount("/static", StaticFiles(directory=settings.web_dir), name="static")
+    # HEAD too: link-preview crawlers check the preview image with it.
+    @app.api_route("/static/{name:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    def static_file(name: str, request: Request, v: str = "") -> Response:
+        asset = assets.get(name)
+        if asset is None:
+            raise HTTPException(404)
+        etag = f'"{asset.version}"'
+        headers = {
+            "ETag": etag,
+            "Cache-Control": VERSIONED_CACHE if v == asset.version else UNVERSIONED_CACHE,
+        }
+        if etag in request.headers.get("if-none-match", ""):
+            return Response(status_code=304, headers=headers)
+        if asset.body is None:
+            return FileResponse(asset.path, media_type=asset.media_type, headers=headers)
+        media_type = asset.media_type
+        if media_type.startswith("text/") or media_type.endswith("javascript"):
+            media_type += "; charset=utf-8"
+        return Response(asset.body, media_type=media_type, headers=headers)
 
     @app.middleware("http")
-    async def revalidate_static(request: Request, call_next):
-        # The files have no version in their names, so without a stated
-        # lifetime browsers either ask again on every visit (one more round trip
-        # per file, slow on mobile in Iran) or keep yesterday's CSS for days
-        # after a deploy. Five minutes is a middle ground; fonts never change.
+    async def no_store_api(request: Request, call_next):
         response = await call_next(request)
-        path = request.url.path
-        if path.startswith("/static/fonts/"):
-            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        elif path.startswith("/static/"):
-            response.headers["Cache-Control"] = "public, max-age=300"
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     # -------------------------------------------------------------------- api
