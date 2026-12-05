@@ -25,6 +25,8 @@ def make_client(tmp_path):
             "goal_hours": (1.0, 5.0),
             "min_duration_s": 1,
             "max_duration_s": 420,
+            "max_upload_mb": 20,
+            "min_free_disk_mb": 0,
             "tg_bot_token": "",
         }
         settings.update(overrides)

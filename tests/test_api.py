@@ -183,6 +183,71 @@ def test_upload_whose_bytes_are_not_audio_is_rejected(client):
     assert response.status_code == 400
 
 
+def test_upload_larger_than_the_maximum_size_is_rejected(make_client):
+    # given: the maximum is 1 MB, and the file is just over it
+    big = ("rec.webm", FAKE_WEBM + b"\x00" * (1024 * 1024), "audio/webm")
+    with make_client(max_upload_mb=1) as client:
+        # when
+        response = upload(client, audio=big)
+    # then
+    assert response.status_code == 413
+
+
+def test_request_declaring_a_body_far_over_the_maximum_is_refused_before_it_is_read(make_client):
+    # given: the maximum is 1 MB and the request says 1 TB is coming
+    with make_client(max_upload_mb=1) as client:
+        # when
+        response = client.post(
+            "/api/recordings",
+            content=b"",
+            headers={"content-type": "multipart/form-data; boundary=x",
+                     "content-length": str(1024 ** 4)},
+        )
+    # then
+    assert response.status_code == 413
+
+
+def test_body_sent_without_a_length_is_cut_off_once_it_passes_the_maximum(make_client):
+    # given: the maximum is 1 MB and the body streams in without a Content-Length
+    chunks_sent = 0
+
+    def endless_body():
+        nonlocal chunks_sent
+        yield b"--x\r\nContent-Disposition: form-data; name=\"audio\"; filename=\"a.webm\"\r\n"
+        yield b"Content-Type: audio/webm\r\n\r\n"
+        while chunks_sent < 100:  # 100 MB at most, so a broken limit can't hang the test
+            chunks_sent += 1
+            yield b"\x00" * (1024 * 1024)
+
+    with make_client(max_upload_mb=1) as client:
+        # when
+        response = client.post(
+            "/api/recordings",
+            content=endless_body(),
+            headers={"content-type": "multipart/form-data; boundary=x"},
+        )
+    # then
+    assert response.status_code == 413
+
+
+def test_upload_is_refused_when_the_disk_is_nearly_full(make_client):
+    # given: more free space is required than any disk has
+    with make_client(min_free_disk_mb=10**12) as client:
+        # when
+        response = upload(client)
+    # then
+    assert response.status_code == 507
+
+
+def test_refused_upload_on_a_nearly_full_disk_stores_nothing(make_client, tmp_path):
+    # given
+    with make_client(min_free_disk_mb=10**12) as client:
+        # when
+        upload(client)
+    # then
+    assert not any(p.is_file() for p in (tmp_path / "var").rglob("*.webm"))
+
+
 # ----------------------------------------------------------- channel labels
 # Links are shared as /?ref=<channel>; the label travels with each upload.
 
