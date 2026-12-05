@@ -3,7 +3,10 @@
 
 Usage:
     python3 scripts/check_prompts.py                 # check every file in data/prompts
+    python3 scripts/check_prompts.py --dir some/dir  # check every file in another folder
     python3 scripts/check_prompts.py path/to/x.jsonl # check specific files
+
+When a whole folder is checked, the share of Persian-only prompts is checked too.
 
 Exits non-zero if any error is found. Prints a short summary per file.
 The rules here are the written transcription conventions (see
@@ -30,6 +33,11 @@ KINDS = {
 RETIRED_KINDS = {"paragraph", "long"}
 REGISTERS = {"formal", "colloquial"}
 ID_RE = re.compile(r"^[a-z]+-\d{3}$")
+
+# Hamseda is a code-switching dataset. Sentences cut from a longer text may be
+# Persian only, but across the whole set they must stay a minority: the model
+# needs to learn where there is no switch, not to forget how to switch.
+MAX_PERSIAN_ONLY_SHARE = 0.30
 
 # Words per second when reading code-switched Persian aloud (conservative).
 WORDS_PER_SECOND = 2.0
@@ -123,7 +131,8 @@ def check_item(item: dict) -> list[str]:
     return errors
 
 
-def check_file(path: Path, seen_ids: dict[str, str], seen_texts: dict[str, str]) -> int:
+def check_file(path: Path, seen_ids: dict[str, str], seen_texts: dict[str, str],
+               persian_only: list[str]) -> int:
     n_errors = 0
     kinds: Counter[str] = Counter()
     registers: Counter[str] = Counter()
@@ -147,6 +156,8 @@ def check_file(path: Path, seen_ids: dict[str, str], seen_texts: dict[str, str])
         if norm in seen_texts:
             errs.append(f"duplicate text (also in {seen_texts[norm]})")
         seen_texts[norm] = where
+        if isinstance(item.get("text"), str) and not LATIN_WORD.search(item["text"]):
+            persian_only.append(iid)
         for e in errs:
             print(f"  ERROR {where} [{iid}]: {e}")
         n_errors += len(errs)
@@ -164,14 +175,34 @@ def check_file(path: Path, seen_ids: dict[str, str], seen_texts: dict[str, str])
     return n_errors
 
 
+def check_persian_only_share(persian_only: list[str], total: int) -> int:
+    share = len(persian_only) / total if total else 0.0
+    print(f"Persian-only prompts: {len(persian_only)} of {total} ({share:.0%})")
+    if share > MAX_PERSIAN_ONLY_SHARE:
+        print(f"  ERROR: Persian-only prompts are more than {MAX_PERSIAN_ONLY_SHARE:.0%} "
+              "of the set; drop some or add code-switched sentences")
+        return 1
+    return 0
+
+
 def main(argv: list[str]) -> int:
-    files = [Path(a) for a in argv] or sorted(PROMPTS_DIR.glob("*.jsonl"))
+    whole_set = not argv or argv[0] == "--dir"
+    if argv and argv[0] == "--dir":
+        if len(argv) != 2:
+            print("usage: check_prompts.py --dir FOLDER")
+            return 2
+        files = sorted(Path(argv[1]).glob("*.jsonl"))
+    else:
+        files = [Path(a) for a in argv] or sorted(PROMPTS_DIR.glob("*.jsonl"))
     if not files:
         print("no prompt files found")
         return 1
     seen_ids: dict[str, str] = {}
     seen_texts: dict[str, str] = {}
-    total_errors = sum(check_file(f, seen_ids, seen_texts) for f in files)
+    persian_only: list[str] = []
+    total_errors = sum(check_file(f, seen_ids, seen_texts, persian_only) for f in files)
+    if whole_set:
+        total_errors += check_persian_only_share(persian_only, len(seen_ids))
     print(f"TOTAL: {len(seen_ids)} prompts, {total_errors} errors")
     return 1 if total_errors else 0
 

@@ -40,190 +40,88 @@
 {"id": "numbers-040", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "شارژ laptop‌م روی دوازده درصده و جلسه یه ساعت و نیم دیگه طول می‌کشه."}
 {"id": "numbers-061", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "تفاوت درصد و واحد درصد نکته‌ای است که در گزارش‌ها بسیار اشتباه گرفته می‌شود.", "parent": "numbers-041"}
 {"id": "numbers-062", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید conversion rate سایت از دو درصد به سه درصد رسیده باشد.", "parent": "numbers-041"}
-{"id": "numbers-063", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "می‌توان گفت این نرخ یک واحد درصد بیشتر شده است، اما اگر بخواهیم رشد را به صورت نسبی بیان کنیم، پنجاه درصد افزایش یافته است، زیرا یک، نصف دو است.", "parent": "numbers-041"}
-{"id": "numbers-064", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هر دو جمله درست‌اند، ولی تصویر متفاوتی به شنونده می‌دهند.", "parent": "numbers-041"}
-{"id": "numbers-065", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "برای همین، در هر گزارش باید روشن کنید که از کدام‌یک سخن می‌گویید و عدد پیشین و عدد کنونی را نیز در کنار آن بیاورید.", "parent": "numbers-041"}
 {"id": "numbers-066", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "دیشب با بچه‌های تیم رفتیم شام و موقع حساب کردن یه ماجرایی شد.", "parent": "numbers-042"}
 {"id": "numbers-067", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "total شد سه میلیون و ششصد هزار تومن و ما نه نفر بودیم.", "parent": "numbers-042"}
-{"id": "numbers-068", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "گفتم خب ساده‌ست، نفری چهارصد. یکی گفت من فقط سالاد خوردم.", "parent": "numbers-042"}
-{"id": "numbers-069", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یکی دیگه گفت من نوشابه نخوردم.", "parent": "numbers-042"}
 {"id": "numbers-070", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ده دقیقه داشتیم با ماشین‌حساب گوشی حساب می‌کردیم که کی چقدر باید بده.", "parent": "numbers-042"}
-{"id": "numbers-071", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخرش مدیرمون گفت بی‌خیال، همون نفری چهارصد، هر کی کمتر خورده دفعه‌ی بعد بیشتر بخوره.", "parent": "numbers-042"}
-{"id": "numbers-072", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "همه خندیدیم و کارت کشیدیم. یکی باید یه application بسازه که این دعوا رو تموم کنه.", "parent": "numbers-042"}
 {"id": "numbers-073", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "میانگین همیشه تصویر درستی از واقعیت نمی‌دهد.", "parent": "numbers-043"}
 {"id": "numbers-074", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید در یک واحد پنج نفر کار می‌کنند؛ چهار نفر ماهی بیست میلیون تومان حقوق می‌گیرند و مدیر واحد ماهی هفتاد میلیون.", "parent": "numbers-043"}
 {"id": "numbers-075", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "average حقوق در این واحد سی میلیون تومان است، در حالی که هیچ‌یک از آن چهار نفر چنین حقوقی ندارد.", "parent": "numbers-043"}
-{"id": "numbers-076", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در چنین مواردی، میانه یا همان median عدد گویاتری است؛ یعنی عددی که اگر حقوق‌ها را به ترتیب بچینیم، در وسط قرار می‌گیرد.", "parent": "numbers-043"}
-{"id": "numbers-077", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "میانه در این مثال بیست میلیون تومان است و به آنچه بیشتر کارکنان تجربه می‌کنند نزدیک‌تر است.", "parent": "numbers-043"}
 {"id": "numbers-078", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "دیروز یه فروشگاه online زده بود پنجاه درصد discount، به اضافه‌ی بیست درصد دیگه با کد تخفیف.", "parent": "numbers-044"}
-{"id": "numbers-079", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "من با خودم گفتم خب می‌شه هفتاد درصد، عالیه.", "parent": "numbers-044"}
 {"id": "numbers-080", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه کاپشن دو میلیونی برداشتم و فکر می‌کردم ششصد هزار تومن می‌دم.", "parent": "numbers-044"}
-{"id": "numbers-081", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "رسیدم به صفحه‌ی پرداخت، دیدم نوشته هشتصد.", "parent": "numbers-044"}
-{"id": "numbers-082", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اولش فکر کردم اشتباه شده. بعد فهمیدم بیست درصد دوم رو از قیمت بعد از تخفیف اول کم می‌کنن.", "parent": "numbers-044"}
-{"id": "numbers-083", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی دو میلیون می‌شه یک میلیون، بعد بیست درصد از همون یک میلیون کم می‌شه.", "parent": "numbers-044"}
-{"id": "numbers-084", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "در عمل شصت درصد تخفیف بود، نه هفتاد.", "parent": "numbers-044"}
-{"id": "numbers-085", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "باز هم خریدم، ولی یه کم حس کردم سرم کلاه رفته.", "parent": "numbers-044"}
 {"id": "numbers-086", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "برای محاسبه‌ی مبلغ نهایی یک invoice، ابتدا جمع قیمت کالاها را به دست آورید.", "parent": "numbers-045"}
-{"id": "numbers-087", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید این عدد ده میلیون تومان باشد.", "parent": "numbers-045"}
-{"id": "numbers-088", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر مشتری پنج درصد تخفیف داشته باشد، پانصد هزار تومان از آن کم می‌شود و نه میلیون و پانصد هزار تومان باقی می‌ماند.", "parent": "numbers-045"}
-{"id": "numbers-089", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "مالیات بر ارزش افزوده، که ده درصد است، برابر با نهصد و پنجاه هزار تومان خواهد بود.", "parent": "numbers-045"}
-{"id": "numbers-090", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "بنابراین مبلغ قابل پرداخت ده میلیون و چهارصد و پنجاه هزار تومان است.", "parent": "numbers-045"}
 {"id": "numbers-091", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "توجه کنید که مالیات بر مبلغ پس از تخفیف محاسبه می‌شود، نه بر قیمت اولیه.", "parent": "numbers-045"}
 {"id": "numbers-092", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "امسال حقوقم بیست درصد زیاد شد و اولش کلی خوشحال شدم.", "parent": "numbers-046"}
-{"id": "numbers-093", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "از پنجاه میلیون شد شصت میلیون.", "parent": "numbers-046"}
-{"id": "numbers-094", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "بعد نشستم با یه فایل Excel خرجای ماهانه‌م رو حساب کردم.", "parent": "numbers-046"}
 {"id": "numbers-095", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اجاره‌خونه سی درصد رفته بود بالا، خرید ماهانه هم تقریباً چهل درصد.", "parent": "numbers-046"}
 {"id": "numbers-096", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "جمع که زدم، دیدم پارسال آخر ماه ده میلیون برام می‌موند، امسال با حقوق بیشتر پنج میلیون می‌مونه.", "parent": "numbers-046"}
-{"id": "numbers-097", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی روی کاغذ حقوقم رفته بالا، ولی در عمل دستم خالی‌تر شده.", "parent": "numbers-046"}
-{"id": "numbers-098", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "به مدیرم که گفتم، گفت همه همین وضع رو داریم.", "parent": "numbers-046"}
-{"id": "numbers-099", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "قرار شد توی جلسه‌ی بعدی درباره‌ش حرف بزنیم.", "parent": "numbers-046"}
 {"id": "numbers-100", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "نقطه‌ی سربه‌سر یا break-even جایی است که درآمد با هزینه برابر می‌شود.", "parent": "numbers-047"}
 {"id": "numbers-101", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید هزینه‌های ثابت یک کارگاه، مانند اجاره و حقوق، ماهانه صد و بیست میلیون تومان باشد.", "parent": "numbers-047"}
 {"id": "numbers-102", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر هر محصول سیصد هزار تومان فروخته شود و ساخت آن صد هزار تومان هزینه داشته باشد، از فروش هر عدد دویست هزار تومان برای پوشش هزینه‌های ثابت باقی می‌ماند.", "parent": "numbers-047"}
-{"id": "numbers-103", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "با تقسیم صد و بیست میلیون بر دویست هزار، به عدد ششصد می‌رسیم.", "parent": "numbers-047"}
-{"id": "numbers-104", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "یعنی کارگاه باید ماهی ششصد محصول بفروشد تا نه سود کند و نه زیان؛ هر فروش بیش از آن، سود است.", "parent": "numbers-047"}
 {"id": "numbers-105", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "می‌خواستم گوشی بخرم و دو تا راه داشتم.", "parent": "numbers-048"}
 {"id": "numbers-106", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "نقد می‌شد چهل میلیون تومن. قسطی می‌شد ده میلیون پیش، بعد دوازده تا قسط سه میلیونی.", "parent": "numbers-048"}
-{"id": "numbers-107", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "فروشنده می‌گفت فرقی نداره. نشستم حساب کردم: دوازده تا سه میلیون می‌شه سی و شش، با ده تا پیش می‌شه چهل و شش.", "parent": "numbers-048"}
-{"id": "numbers-108", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی شش میلیون بیشتر، که می‌شه پونزده درصد قیمت گوشی.", "parent": "numbers-048"}
-{"id": "numbers-109", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "از اون طرف، چهل میلیون نقد هم نداشتم.", "parent": "numbers-048"}
 {"id": "numbers-110", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخرش از یه application که خرید قسطی بدون سود داشت گرفتم؛ چهار تا قسط ده میلیونی.", "parent": "numbers-048"}
-{"id": "numbers-111", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه کم فشار اومد، ولی شش میلیون توی جیبم موند.", "parent": "numbers-048"}
-{"id": "numbers-112", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در گزارش این ماه، سه عدد اهمیت بیشتری دارند.", "parent": "numbers-049"}
-{"id": "numbers-113", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "نخست، درآمد کل که به چهار میلیارد و دویست میلیون تومان رسیده و نسبت به ماه گذشته پنج درصد رشد داشته است.", "parent": "numbers-049"}
-{"id": "numbers-114", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "دوم، شمار سفارش‌ها که از هشت هزار به هشت هزار و هشتصد افزایش یافته، یعنی ده درصد بیشتر.", "parent": "numbers-049"}
-{"id": "numbers-115", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "سوم، میانگین مبلغ هر سفارش که اندکی کاهش یافته است.", "parent": "numbers-049"}
-{"id": "numbers-116", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "این سه عدد در کنار هم نشان می‌دهند که مشتریان بیشتری خرید کرده‌اند، اما هر یک کمتر خرج کرده است.", "parent": "numbers-049"}
-{"id": "numbers-117", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "همه‌ی این ارقام در dashboard فروش به صورت روزانه به‌روز می‌شوند.", "parent": "numbers-049"}
 {"id": "numbers-118", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخر ماه فیش حقوقیم رو که دیدم، عدد اضافه‌کاری به نظرم کم اومد.", "parent": "numbers-050"}
 {"id": "numbers-119", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "من این ماه بیست ساعت بیشتر مونده بودم.", "parent": "numbers-050"}
-{"id": "numbers-120", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "رفتم پیش بچه‌های HR و پرسیدم چطوری حساب می‌شه.", "parent": "numbers-050"}
-{"id": "numbers-121", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "گفتن حقوق پایه رو تقسیم بر دویست و بیست ساعت می‌کنن که نرخ هر ساعت دربیاد، بعد ضرب در یک ممیز چهار می‌کنن.", "parent": "numbers-050"}
 {"id": "numbers-122", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حقوق پایه‌ی من چهل و چهار میلیونه، پس هر ساعتم می‌شه دویست هزار تومن و هر ساعت اضافه‌کاری دویست و هشتاد.", "parent": "numbers-050"}
-{"id": "numbers-123", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "بیست ساعتش می‌شه پنج میلیون و ششصد.", "parent": "numbers-050"}
-{"id": "numbers-124", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ولی توی فیش فقط ده ساعت ثبت شده بود. قرار شد اصلاحش کنن.", "parent": "numbers-050"}
 {"id": "numbers-125", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در نوشتن گزارش‌های مدیریتی، دقت بیش از اندازه گاهی به زیان خواننده است.", "parent": "numbers-051"}
 {"id": "numbers-126", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "عددی مانند سه میلیارد و چهارصد و هفده میلیون و دویست و سی هزار تومان را کمتر کسی به خاطر می‌سپارد.", "parent": "numbers-051"}
-{"id": "numbers-127", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر همین عدد را به سه و چهار دهم میلیارد تومان گرد کنید، پیام روشن‌تر منتقل می‌شود و چیزی از معنا کم نمی‌شود.", "parent": "numbers-051"}
-{"id": "numbers-128", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "البته این قاعده برای اسناد حسابداری صدق نمی‌کند و در آنجا هر ریال اهمیت دارد.", "parent": "numbers-051"}
 {"id": "numbers-129", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در presentation برای هیئت‌مدیره، عددها را گرد کنید و جزئیات دقیق را در پیوست بیاورید تا هر کس خواست، به آن مراجعه کند.", "parent": "numbers-051"}
 {"id": "numbers-130", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "رفتم سوپرمارکت برنج بخرم و دو تا بسته بود.", "parent": "numbers-052"}
 {"id": "numbers-131", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "بسته‌ی پنج کیلویی هشتصد هزار تومن، بسته‌ی ده کیلویی یک میلیون و پونصد.", "parent": "numbers-052"}
-{"id": "numbers-132", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "فروشنده گفت بزرگه به‌صرفه‌تره. حساب کردم: کوچیکه کیلویی صد و شصت درمیاد، بزرگه کیلویی صد و پنجاه.", "parent": "numbers-052"}
-{"id": "numbers-133", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی هر کیلو ده هزار تومن فرق داره و روی ده کیلو می‌شه صد هزار تومن.", "parent": "numbers-052"}
-{"id": "numbers-134", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "بد نیست، ولی ما دو نفریم و ده کیلو برنج شش ماه طول می‌کشه تموم بشه.", "parent": "numbers-052"}
-{"id": "numbers-135", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخرش همون کوچیکه رو برداشتم. خانمم می‌گه تو برای خرید برنج هم باید Excel باز کنی.", "parent": "numbers-052"}
 {"id": "numbers-136", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "رشد مرکب مفهومی است که ذهن انسان آن را به‌سادگی درک نمی‌کند.", "parent": "numbers-053"}
 {"id": "numbers-137", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر فروش شرکتی هر سال بیست درصد افزایش یابد، بسیاری گمان می‌کنند پس از پنج سال دو برابر می‌شود، زیرا پنج ضرب در بیست می‌شود صد.", "parent": "numbers-053"}
-{"id": "numbers-138", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اما رشد هر سال بر پایه‌ی عدد سال پیش محاسبه می‌شود، نه عدد سال نخست.", "parent": "numbers-053"}
-{"id": "numbers-139", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در نتیجه، فروش پس از پنج سال حدود دو و نیم برابر خواهد شد.", "parent": "numbers-053"}
-{"id": "numbers-140", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "همین منطق در جهت وارونه نیز صادق است و هزینه‌هایی که هر سال اندکی افزایش می‌یابند، در بلندمدت بسیار سنگین می‌شوند.", "parent": "numbers-053"}
-{"id": "numbers-141", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هنگام تهیه‌ی forecast بلندمدت، این اثر را نباید نادیده گرفت.", "parent": "numbers-053"}
 {"id": "numbers-142", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه روز نشستم حساب کردم چقدر از عمرم توی راه شرکت می‌گذره.", "parent": "numbers-054"}
-{"id": "numbers-143", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "رفت یه ساعت و ربع، برگشت یه ساعت و نیم؛ روزی می‌شه دو ساعت و چهل و پنج دقیقه.", "parent": "numbers-054"}
-{"id": "numbers-144", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ماهی بیست و دو روز کاری داریم، یعنی حدود شصت ساعت.", "parent": "numbers-054"}
-{"id": "numbers-145", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "شصت ساعت! این می‌شه دو روز و نیم کامل از هر ماه.", "parent": "numbers-054"}
-{"id": "numbers-146", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "وقتی شرکت گفت هفته‌ای دو روز می‌تونیم remote کار کنیم، دوباره حساب کردم.", "parent": "numbers-054"}
-{"id": "numbers-147", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ماهی هشت نه روز کمتر می‌رم، یعنی بیست و چند ساعت برمی‌گرده به زندگیم.", "parent": "numbers-054"}
-{"id": "numbers-148", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "با همین وقت شروع کردم به ورزش صبحگاهی.", "parent": "numbers-054"}
 {"id": "numbers-149", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "نرخ خروج کارکنان یا turnover یکی از شاخص‌هایی است که واحد منابع انسانی هر فصل گزارش می‌کند.", "parent": "numbers-055"}
-{"id": "numbers-150", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "برای محاسبه‌ی آن، شمار کسانی را که در یک دوره شرکت را ترک کرده‌اند، بر میانگین شمار کارکنان در همان دوره تقسیم می‌کنیم.", "parent": "numbers-055"}
-{"id": "numbers-151", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر شرکتی دویست کارمند داشته باشد و در یک سال سی نفر از آن جدا شوند، این نرخ پانزده درصد است.", "parent": "numbers-055"}
-{"id": "numbers-152", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "عددی کمتر از ده درصد معمولاً نشانه‌ی ثبات شمرده می‌شود و عددی بیش از بیست و پنج درصد زنگ خطر است.", "parent": "numbers-055"}
-{"id": "numbers-153", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "البته باید دید چه کسانی رفته‌اند؛ خروج پنج نیروی کلیدی از خروج بیست کارآموز پرهزینه‌تر است.", "parent": "numbers-055"}
 {"id": "numbers-154", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "تصمیم گرفتم برای سفر عید پول جمع کنم.", "parent": "numbers-056"}
 {"id": "numbers-155", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حساب کردم کل سفر حدود شصت میلیون تومن خرج داره و تا عید شش ماه مونده.", "parent": "numbers-056"}
-{"id": "numbers-156", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی باید ماهی ده میلیون کنار بذارم.", "parent": "numbers-056"}
-{"id": "numbers-157", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ماه اول و دوم خوب پیش رفت.", "parent": "numbers-056"}
-{"id": "numbers-158", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ماه سوم ماشین خراب شد و هفت میلیون رفت برای تعمیر، فقط سه میلیون تونستم نگه دارم.", "parent": "numbers-056"}
-{"id": "numbers-159", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حالا سه ماه مونده و بیست و سه میلیون دارم.", "parent": "numbers-056"}
-{"id": "numbers-160", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "سی و هفت میلیون دیگه لازمه، یعنی ماهی دوازده میلیون و خرده‌ای.", "parent": "numbers-056"}
 {"id": "numbers-161", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه جدول توی Google Sheets درست کردم و هر شب خرجام رو توش می‌نویسم. فعلاً از برنامه عقب نیستم.", "parent": "numbers-056"}
-{"id": "numbers-162", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "عددها بی‌طرف به نظر می‌رسند، اما شیوه‌ی بیان آن‌ها می‌تواند برداشت خواننده را به‌کلی دگرگون کند.", "parent": "numbers-057"}
 {"id": "numbers-163", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "کسی که گزارش می‌خواند، لازم نیست ریاضی‌دان باشد؛ کافی است چند پرسش ساده را همیشه در ذهن داشته باشد.", "parent": "numbers-057"}
-{"id": "numbers-164", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "پرسش نخست این است: درصد از چه چیزی؟", "parent": "numbers-057"}
 {"id": "numbers-165", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید در گزارشی آمده باشد که فروش یک محصول دویست درصد رشد کرده است.", "parent": "numbers-057"}
-{"id": "numbers-166", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "این عدد خیره‌کننده است، اما اگر فروش ماه پیش فقط پنج عدد بوده باشد، رشد دویست درصدی یعنی پانزده عدد.", "parent": "numbers-057"}
-{"id": "numbers-167", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در همان ماه، محصول دیگری که تنها ده درصد رشد داشته، از هزار عدد به هزار و صد عدد رسیده است؛ یعنی صد عدد بیشتر.", "parent": "numbers-057"}
 {"id": "numbers-168", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "همیشه در کنار درصد، عدد خام را نیز بخواهید.", "parent": "numbers-057"}
-{"id": "numbers-169", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "پرسش دوم این است: نسبت به چه زمانی؟", "parent": "numbers-057"}
 {"id": "numbers-170", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فروش بستنی در تیر ماه همیشه از فروردین بیشتر است و این نشانه‌ی موفقیت واحد marketing نیست.", "parent": "numbers-057"}
-{"id": "numbers-171", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "برای کسب و کارهای فصلی، مقایسه‌ی هر ماه با همان ماه در سال گذشته معنادارتر از مقایسه با ماه پیش است.", "parent": "numbers-057"}
-{"id": "numbers-172", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "پرسش سوم به average مربوط می‌شود.", "parent": "numbers-057"}
-{"id": "numbers-173", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر میانگین زمان تحویل سفارش دو روز باشد، به این معنا نیست که همه‌ی مشتریان کالای خود را دوروزه گرفته‌اند.", "parent": "numbers-057"}
 {"id": "numbers-174", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "ممکن است نود درصد سفارش‌ها یک‌روزه رسیده باشند و ده درصد باقی‌مانده یازده روز در راه مانده باشند.", "parent": "numbers-057"}
-{"id": "numbers-175", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "میانگین در هر دو حالت دو روز است، اما آن ده درصد مشتریانی‌اند که دیگر از شما خرید نخواهند کرد.", "parent": "numbers-057"}
-{"id": "numbers-176", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "پرسش چهارم این است: چه چیزی گفته نشده است؟", "parent": "numbers-057"}
 {"id": "numbers-177", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "گزارشی که می‌گوید هشتاد درصد مشتریان راضی‌اند، در واقع می‌گوید از هر پنج مشتری یک نفر راضی نیست.", "parent": "numbers-057"}
-{"id": "numbers-178", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هر دو جمله یک واقعیت را بیان می‌کنند، اما دومی شما را به فکر چاره می‌اندازد.", "parent": "numbers-057"}
 {"id": "numbers-179", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "عادت کنید هر عدد را یک بار هم از سوی دیگرش بخوانید.", "parent": "numbers-057"}
-{"id": "numbers-180", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هیچ‌یک از این پرسش‌ها به دانش فنی نیاز ندارد.", "parent": "numbers-057"}
-{"id": "numbers-181", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "با همین چهار پرسش، بیشتر dashboard‌ها و گزارش‌های مدیریتی را می‌توان سنجیده‌تر خواند.", "parent": "numbers-057"}
-{"id": "numbers-182", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "پارسال با یکی از دوستام یه کافه‌ی کوچیک زدیم و اولین درس رو همون ماه اول گرفتیم: اگه حساب‌وکتاب بلد نباشی، هر چقدر هم قهوه‌ت خوب باشه ورشکست می‌شی.", "parent": "numbers-058"}
-{"id": "numbers-183", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اولش قیمتا رو از روی کافه‌های دور و بر گذاشتیم.", "parent": "numbers-058"}
-{"id": "numbers-184", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه فنجون قهوه صد و بیست هزار تومن.", "parent": "numbers-058"}
-{"id": "numbers-185", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "مشتری هم خوب میومد، روزی حدود صد تا فنجون می‌فروختیم.", "parent": "numbers-058"}
 {"id": "numbers-186", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخر ماه نشستیم ببینیم چقدر سود کردیم و دیدیم تقریباً هیچی.", "parent": "numbers-058"}
-{"id": "numbers-187", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "دوستم گفت مگه می‌شه؟ روزی دوازده میلیون فروش داریم.", "parent": "numbers-058"}
 {"id": "numbers-188", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه فایل Excel باز کردم و همه چی رو نوشتم.", "parent": "numbers-058"}
-{"id": "numbers-189", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اجاره ماهی صد و پنجاه میلیون.", "parent": "numbers-058"}
-{"id": "numbers-190", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حقوق سه تا کارمند روی هم نود میلیون.", "parent": "numbers-058"}
-{"id": "numbers-191", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آب و برق و گاز و اینترنت حدود بیست میلیون.", "parent": "numbers-058"}
-{"id": "numbers-192", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "این می‌شه دویست و شصت میلیون خرج ثابت، چه مشتری بیاد چه نیاد.", "parent": "numbers-058"}
-{"id": "numbers-193", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "بعد رفتم سراغ خود قهوه. دونه‌ی قهوه، شیر، لیوان و بقیه‌ی چیزا برای هر فنجون حدود چهل هزار تومن درمیومد.", "parent": "numbers-058"}
-{"id": "numbers-194", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی از هر صد و بیست تومن، هشتاد تومن می‌موند.", "parent": "numbers-058"}
-{"id": "numbers-195", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حالا حساب ساده بود. ماهی سی روز، روزی صد فنجون، می‌شه سه هزار فنجون.", "parent": "numbers-058"}
-{"id": "numbers-196", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "سه هزار ضرب در هشتاد هزار می‌شه دویست و چهل میلیون.", "parent": "numbers-058"}
-{"id": "numbers-197", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "خرج ثابتمون دویست و شصت بود.", "parent": "numbers-058"}
-{"id": "numbers-198", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یعنی با اون همه دوندگی، ماهی بیست میلیون هم ضرر می‌دادیم و خودمون خبر نداشتیم.", "parent": "numbers-058"}
-{"id": "numbers-199", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "دو تا راه داشتیم: یا قیمت رو ببریم بالا، یا بیشتر بفروشیم.", "parent": "numbers-058"}
-{"id": "numbers-200", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "قیمت رو ده درصد بردیم بالا و شد صد و سی و دو.", "parent": "numbers-058"}
-{"id": "numbers-201", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "کنارش کیک و ساندویچ هم آوردیم که margin بهتری داشت.", "parent": "numbers-058"}
 {"id": "numbers-202", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه discount هم برای ساعتای خلوت بعدازظهر گذاشتیم که مشتری بیشتر بیاد.", "parent": "numbers-058"}
-{"id": "numbers-203", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "سه ماه بعد فروش روزانه رسید به صد و سی فنجون.", "parent": "numbers-058"}
-{"id": "numbers-204", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "الان هر شنبه صبح قبل از باز کردن مغازه، ده دقیقه می‌شینم پای همون فایل.", "parent": "numbers-058"}
 {"id": "numbers-205", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "سه تا عدد رو نگاه می‌کنم: چند تا فروختیم، هر کدوم چقدر برامون موند، و خرج ثابت چقدر شد.", "parent": "numbers-058"}
-{"id": "numbers-206", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "همین سه تا عدد کافه رو سر پا نگه داشته.", "parent": "numbers-058"}
 {"id": "numbers-207", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فیش حقوقی سندی است که هر ماه دریافت می‌کنیم، اما کمتر کسی همه‌ی سطرهای آن را می‌خواند.", "parent": "numbers-059"}
-{"id": "numbers-208", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در این نوشته با یک مثال ساده مرور می‌کنیم که از حقوق ناخالص تا مبلغی که به حساب شما واریز می‌شود، چه محاسبه‌هایی انجام می‌گیرد.", "parent": "numbers-059"}
-{"id": "numbers-209", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "عددها فرضی‌اند و برای آسانی محاسبه گرد شده‌اند.", "parent": "numbers-059"}
 {"id": "numbers-210", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فرض کنید حقوق پایه‌ی یک همکار ماهانه چهل میلیون تومان باشد.", "parent": "numbers-059"}
-{"id": "numbers-211", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "به این مبلغ، مزایایی مانند حق مسکن و خواربار افزوده می‌شود که در مثال ما پنج میلیون تومان است.", "parent": "numbers-059"}
-{"id": "numbers-212", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر او در آن ماه ده ساعت اضافه‌کاری داشته باشد و هر ساعت آن سیصد هزار تومان محاسبه شود، سه میلیون تومان دیگر نیز اضافه می‌شود.", "parent": "numbers-059"}
-{"id": "numbers-213", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "جمع این سه عدد، یعنی چهل و هشت میلیون تومان، حقوق ناخالص یا همان gross است.", "parent": "numbers-059"}
-{"id": "numbers-214", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اکنون نوبت کسورات است. نخستین مورد، سهم بیمه‌ی کارمند است که در مثال ما هفت درصد حقوق ناخالص در نظر گرفته شده است.", "parent": "numbers-059"}
-{"id": "numbers-215", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هفت درصد چهل و هشت میلیون، سه میلیون و سیصد و شصت هزار تومان می‌شود.", "parent": "numbers-059"}
-{"id": "numbers-216", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "مورد دوم مالیات است که پلکانی محاسبه می‌شود؛ یعنی تا سقف مشخصی از حقوق معاف است و تنها بر مبلغ بالاتر از آن، درصدی تعلق می‌گیرد.", "parent": "numbers-059"}
-{"id": "numbers-217", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "در مثال ما فرض می‌کنیم مالیات این ماه دو میلیون تومان باشد.", "parent": "numbers-059"}
-{"id": "numbers-218", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر همکار ما وامی از شرکت گرفته باشد، قسط آن نیز در همین بخش کسر می‌شود؛ مثلاً یک میلیون و ششصد و چهل هزار تومان.", "parent": "numbers-059"}
-{"id": "numbers-219", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "جمع کسورات در این مثال هفت میلیون تومان است.", "parent": "numbers-059"}
-{"id": "numbers-220", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "با کم کردن آن از چهل و هشت میلیون، به چهل و یک میلیون تومان می‌رسیم.", "parent": "numbers-059"}
-{"id": "numbers-221", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "این عدد را خالص پرداختی یا net می‌نامند و همان مبلغی است که به حساب واریز می‌شود.", "parent": "numbers-059"}
 {"id": "numbers-222", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "پیشنهاد می‌کنیم هر ماه فیش خود را با ماه پیش مقایسه کنید.", "parent": "numbers-059"}
 {"id": "numbers-223", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر عددی بی‌دلیل تغییر کرده بود، از همکاران payroll بپرسید.", "parent": "numbers-059"}
-{"id": "numbers-224", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "خطا در ثبت ساعت اضافه‌کاری یا روزهای مرخصی پیش می‌آید و اصلاح آن در همان ماه بسیار ساده‌تر از چند ماه بعد است.", "parent": "numbers-059"}
 {"id": "numbers-225", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "پارسال مدیرم صدام کرد و گفت جشن آخر سال شرکت با تو.", "parent": "numbers-060"}
-{"id": "numbers-226", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "budget هم دویست میلیون تومن، یه ریال هم بیشتر نمی‌شه.", "parent": "numbers-060"}
-{"id": "numbers-227", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "من که تا اون موقع بزرگ‌ترین چیزی که برگزار کرده بودم تولد خواهرزاده‌م بود، گفتم چشم و رفتم نشستم پای حساب‌وکتاب.", "parent": "numbers-060"}
 {"id": "numbers-228", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اول باید می‌فهمیدم چند نفریم. شرکت صد و بیست تا کارمند داره، ولی همه که نمیان.", "parent": "numbers-060"}
 {"id": "numbers-229", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "یه فرم online فرستادم و نود و شش نفر گفتن میان.", "parent": "numbers-060"}
-{"id": "numbers-230", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "برای اطمینان صد نفر حساب کردم.", "parent": "numbers-060"}
-{"id": "numbers-231", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "دویست میلیون تقسیم بر صد نفر می‌شه نفری دو میلیون.", "parent": "numbers-060"}
-{"id": "numbers-232", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اولش به نظرم خیلی اومد. بعد شروع کردم به قیمت گرفتن.", "parent": "numbers-060"}
 {"id": "numbers-233", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "سالن خوب با شام، نفری یک میلیون و دویست می‌گرفت.", "parent": "numbers-060"}
-{"id": "numbers-234", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "این خودش می‌شد صد و بیست میلیون، یعنی شصت درصد کل پول.", "parent": "numbers-060"}
-{"id": "numbers-235", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "گروه موسیقی سی میلیون می‌خواست. عکاس ده میلیون.", "parent": "numbers-060"}
-{"id": "numbers-236", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "تا اینجا شد صد و شصت.", "parent": "numbers-060"}
-{"id": "numbers-237", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "چهل میلیون مونده بود برای هدیه، و مدیرم گفته بود هدیه حتماً باشه.", "parent": "numbers-060"}
-{"id": "numbers-238", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "چهل میلیون تقسیم بر صد نفر می‌شه نفری چهارصد هزار تومن.", "parent": "numbers-060"}
-{"id": "numbers-239", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "با این پول فقط می‌شد یه لیوان خرید.", "parent": "numbers-060"}
-{"id": "numbers-240", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اینجا بود که مجبور شدم چونه بزنم.", "parent": "numbers-060"}
-{"id": "numbers-241", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "به سالن گفتم اگه وسط هفته بگیریم چی؟", "parent": "numbers-060"}
-{"id": "numbers-242", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "گفت ده درصد discount می‌ده. صد و بیست شد صد و هشت، دوازده میلیون برگشت.", "parent": "numbers-060"}
-{"id": "numbers-243", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "به جای گروه موسیقی کامل، یه نوازنده با یه خواننده گرفتم که بیست میلیون می‌شد؛ ده میلیون دیگه.", "parent": "numbers-060"}
-{"id": "numbers-244", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حالا شصت و دو میلیون برای هدیه داشتم، یعنی نفری ششصد و بیست هزار تومن.", "parent": "numbers-060"}
 {"id": "numbers-245", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "با یه فروشگاه online صحبت کردم و چون تعداد بالا بود، یه کارت هدیه‌ی هفتصد هزار تومنی رو ششصد حساب کرد.", "parent": "numbers-060"}
-{"id": "numbers-246", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "آخرش صد و نود و هشت میلیون خرج شد و دو میلیون هم اضافه آوردم.", "parent": "numbers-060"}
 {"id": "numbers-247", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "روز بعد از جشن، فایل Excel همه‌ی خرجا رو برای مدیرم فرستادم.", "parent": "numbers-060"}
-{"id": "numbers-248", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "نگاهی کرد و گفت سال دیگه هم با خودته.", "parent": "numbers-060"}
-{"id": "numbers-249", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "نمی‌دونم باید خوشحال باشم یا نه.", "parent": "numbers-060"}
+{"id": "numbers-250", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "فروش این فصل دوازده درصد بیشتر از target تعیین‌شده بود."}
+{"id": "numbers-251", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "invoice این ماه با مالیات شد سه میلیون و هشتصد هزار تومن."}
+{"id": "numbers-252", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "budget سفر رو نفری دو و نیم میلیون حساب کن."}
+{"id": "numbers-253", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "نرخ conversion فروشگاه از یک و هشت دهم درصد به دو و چهار دهم درصد رسید."}
+{"id": "numbers-254", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "discount بیست درصدی روی یه جنس پونصد هزار تومنی یعنی صد هزار تومن کمتر."}
+{"id": "numbers-255", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "هزینه‌ی هر meeting یک‌ساعته با هشت نفر، برابر با هشت ساعت کار است."}
+{"id": "numbers-256", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "deadline پروژه سه هفته‌ی دیگه‌ست، یعنی پونزده روز کاری."}
+{"id": "numbers-257", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر هر license ماهانه سیصد هزار تومان باشد، هزینه‌ی سالانه‌ی ده کاربر سی و شش میلیون تومان می‌شود."}
+{"id": "numbers-258", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "تو Excel جمع زدم، کل خرج مهمونی شد چهل و دو میلیون."}
+{"id": "numbers-259", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "حقوق gross من پنجاه میلیونه و حدود هفت میلیونش می‌ره برای بیمه و مالیات."}
+{"id": "numbers-260", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "میانگین زمان پاسخ به ticket‌ها از شش ساعت به دو ساعت و نیم کاهش یافت."}
+{"id": "numbers-261", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "KPI ما اینه که هر هفته دست‌کم چهل تا تماس فروش بگیریم."}
+{"id": "numbers-262", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "market share ما در یک سال از یک‌پنجم به یک‌چهارم رسیده است."}
+{"id": "numbers-263", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "این laptop نقدی چهل و پنج میلیونه، قسطی می‌شه پنجاه و دو."}
+{"id": "numbers-264", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "نرخ churn ماهانه‌ی سه درصد یعنی در یک سال نزدیک به یک‌سوم مشتریان از دست می‌روند."}
+{"id": "numbers-265", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "از صد و بیست نفری که email رو باز کردن، فقط هجده نفر خرید کردن؛ یعنی پونزده درصد."}
+{"id": "numbers-266", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "اجاره‌ی office ماهی هشتاد میلیونه، تقسیم بر ده نفر می‌شه نفری هشت میلیون."}
+{"id": "numbers-267", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "revenue سالانه‌ی شرکت به دو ممیز سه میلیارد تومان رسید و نسبت به سال گذشته پانزده درصد رشد داشت."}
+{"id": "numbers-268", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "پرواز رفت و برگشت با هتل، یه package سه‌شبه رو هفده میلیون دادیم."}
+{"id": "numbers-269", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "overtime این ماه دوازده ساعت بود، ساعتی دویست هزار تومن، می‌شه دو میلیون و چهارصد."}
+{"id": "numbers-270", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "اگر هر کارشناس sales روزانه پنج تماس موفق داشته باشد، تیم شش‌نفره در یک هفته‌ی پنج‌روزه صد و پنجاه تماس موفق خواهد داشت."}
+{"id": "numbers-271", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "refund مشتری رو حساب کردم، دو‌سوم مبلغ برمی‌گرده چون یه بخشش استفاده شده."}
+{"id": "numbers-272", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "cash flow سه ماه گذشته به‌طور میانگین ماهی چهارصد میلیون تومان منفی بوده است."}
+{"id": "numbers-273", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "هر subscription ماهی نود و نه هزار تومنه و اگه سالانه بخری بیست درصد تخفیف می‌دن."}
+{"id": "numbers-274", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "target امسال رو یک و نیم برابر پارسال گذاشتن، یعنی از دو میلیارد رسیده به سه میلیارد."}
+{"id": "numbers-275", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "برای سفارش‌های بالای یک میلیون تومان، هزینه‌ی delivery رایگان است."}
+{"id": "numbers-276", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "margin این محصول سی درصده؛ یعنی از هر صد هزار تومن، سی هزارش سوده."}
+{"id": "numbers-277", "domain": "numbers", "kind": "sentence", "register": "formal", "text": "تیم پشتیبانی در این فصل هزار و دویست ticket را بررسی کرد و نود درصد آن‌ها همان روز بسته شد."}
+{"id": "numbers-278", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "budget تبلیغات رو نصف کردیم و فروش فقط پنج درصد کم شد."}
+{"id": "numbers-279", "domain": "numbers", "kind": "sentence", "register": "colloquial", "text": "ساعت کاری‌مون هفته‌ای چهل و چهار ساعته که دو روزش remote‌ه."}
