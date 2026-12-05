@@ -1,4 +1,6 @@
 """The web app as a browser uses it: pages, prompts, uploads, validation."""
+import json
+
 import pytest
 
 from .support import FAKE_WEBM, PROMPTS, next_clip, record_clip, stored, upload, vote
@@ -289,6 +291,36 @@ def test_clip_audio_is_served_as_uploaded(client):
     audio = client.get(audio_url)
     # then
     assert audio.content == FAKE_WEBM
+
+
+def test_clip_of_a_text_that_is_no_longer_offered_can_still_be_validated(make_client, tmp_path):
+    # given: a clip of test-002, then prompt files that no longer contain it
+    with make_client() as client:
+        rec_id = record_clip(client, prompt_id="test-002")
+    remaining = tmp_path / "remaining-prompts"
+    remaining.mkdir()
+    (remaining / "test.jsonl").write_text(json.dumps(PROMPTS[0], ensure_ascii=False),
+                                          encoding="utf-8")
+    with make_client(prompts_dir=remaining) as client:
+        # when
+        clip = next_clip(client, voter="voter-browser-1").json()
+    # then
+    assert (clip["id"], clip["text"]) == (rec_id, PROMPTS[1]["text"])
+
+
+def test_text_that_is_no_longer_in_the_prompt_files_is_not_offered(make_client, tmp_path):
+    # given: prompt files that held three texts now hold only test-001
+    with make_client():
+        pass
+    remaining = tmp_path / "remaining-prompts"
+    remaining.mkdir()
+    (remaining / "test.jsonl").write_text(json.dumps(PROMPTS[0], ensure_ascii=False),
+                                          encoding="utf-8")
+    with make_client(prompts_dir=remaining) as client:
+        # when
+        offered = {next_prompt(client).json()["id"] for _ in range(8)}
+    # then
+    assert offered == {"test-001"}
 
 
 # ------------------------------------------------------------------ voting

@@ -92,3 +92,55 @@ def test_repository_prompt_files_follow_the_text_guidelines():
     result = subprocess.run([sys.executable, str(checker)], capture_output=True, text=True)
     # then
     assert result.returncode == 0, result.stdout[-3000:]
+
+
+# ------------------------------------------------------- guideline checker
+# scripts/check_prompts.py, run on a single file the way a contributor runs it.
+
+ENGLISH = "لطفاً این فایل را پیش از جلسه برای همه share کنید."
+PERSIAN_ONLY = "لطفاً این فایل را پیش از جلسه برای همه بفرستید."
+
+
+def check(tmp_path, **fields) -> subprocess.CompletedProcess:
+    prompt = {"id": "office-900", "domain": "office", "kind": "sentence",
+              "register": "formal", "text": ENGLISH, **fields}
+    write_jsonl(tmp_path / "office.jsonl", json.dumps(prompt, ensure_ascii=False))
+    checker = ROOT / "scripts" / "check_prompts.py"
+    return subprocess.run([sys.executable, str(checker), str(tmp_path / "office.jsonl")],
+                          capture_output=True, text=True)
+
+
+def test_checker_accepts_a_sentence_with_an_english_word(tmp_path):
+    # when
+    result = check(tmp_path)
+    # then
+    assert result.returncode == 0, result.stdout
+
+
+def test_checker_refuses_a_sentence_without_an_english_word(tmp_path):
+    # when
+    result = check(tmp_path, text=PERSIAN_ONLY)
+    # then
+    assert "no Latin-script" in result.stdout
+
+
+def test_checker_accepts_a_persian_only_sentence_cut_from_a_longer_text(tmp_path):
+    # when
+    result = check(tmp_path, text=PERSIAN_ONLY, parent="office-036")
+    # then
+    assert result.returncode == 0, result.stdout
+
+
+def test_checker_refuses_a_parent_that_is_not_a_prompt_id(tmp_path):
+    # when
+    result = check(tmp_path, parent="the email paragraph")
+    # then
+    assert "'parent' must be the id" in result.stdout
+
+
+@pytest.mark.parametrize("kind", ["paragraph", "long"])
+def test_checker_refuses_texts_longer_than_a_sentence(tmp_path, kind):
+    # when
+    result = check(tmp_path, kind=kind)
+    # then
+    assert "no longer used" in result.stdout

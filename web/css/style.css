@@ -285,6 +285,23 @@ main > * + * { margin-top: 16px; }
 
 .btn-block { width: 100%; }
 
+/* ------------------------------------------------------- batch of sentences */
+.batch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.batch-label { white-space: nowrap; }
+.batch-pips { display: flex; flex: 1; gap: 4px; max-width: 240px; }
+.pip { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2); }
+.pip.is-done { background: var(--accent); }
+.pip.is-current { background: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); }
+.batch-actions { justify-content: center; margin-top: 16px; }
+.dock-send { min-width: 88px; }
+
 /* ------------------------------------------------------ recorder dock bar */
 .dock {
   position: fixed;

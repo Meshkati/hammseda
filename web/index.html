@@ -45,7 +45,7 @@
 
   <main class="container">
     <div class="page-intro">
-      <h1>این متن را بلند بخوانید</h1>
+      <h1>این جمله را بلند بخوانید</h1>
       <p id="intro-sub">با صدایتان به ساخت یک دیتاست باز برای تشخیص گفتار فارسی با اصطلاحات انگلیسی کمک کنید.</p>
     </div>
 
@@ -56,13 +56,6 @@
       <button type="button" data-track="general" aria-pressed="true">عمومی</button>
       <button type="button" data-track="tech" aria-pressed="false">فنی</button>
     </div>
-
-    <div class="segmented" role="group" aria-label="طول متن" id="kind-filter">
-      <button type="button" data-kind="" aria-pressed="true">همه</button>
-      <button type="button" data-kind="sentence" aria-pressed="false">جمله</button>
-      <button type="button" data-kind="paragraph" aria-pressed="false">پاراگراف</button>
-      <button type="button" data-kind="long" aria-pressed="false">متن بلند</button>
-    </div>
     </div>
 
     <section class="card" id="prompt-card" aria-labelledby="prompt-label">
@@ -71,8 +64,12 @@
         <div class="chips" id="prompt-meta"></div>
         <button type="button" class="btn btn-quiet" id="skip-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-          متن دیگر
+          جمله‌ی دیگر
         </button>
+      </div>
+      <div class="batch" id="batch" role="img" aria-label="">
+        <span class="batch-label" id="batch-label" aria-hidden="true"></span>
+        <span class="batch-pips" id="batch-pips" aria-hidden="true"></span>
       </div>
       <div class="prompt-text is-loading" id="prompt-text" lang="fa" dir="rtl" aria-live="polite">
         <p>در حال آوردن متن…</p>
@@ -83,9 +80,19 @@
           <li>جای ساکتی باشید و میکروفون را زیاد نزدیک یا دور نگیرید.</li>
           <li>با لحن طبیعی بخوانید؛ لازم نیست مثل گوینده‌ی رادیو باشد.</li>
           <li>کلمه‌های انگلیسی را همان‌طور تلفظ کنید که در صحبت روزمره می‌گویید.</li>
-          <li>اگر جایی اشتباه خواندید، کافی است دوباره ضبط کنید.</li>
+          <li>اگر جایی اشتباه خواندید، کافی است همان جمله را دوباره ضبط کنید.</li>
         </ul>
       </details>
+    </section>
+
+    <section class="card empty" id="batch-card" hidden aria-live="polite">
+      <div class="big" aria-hidden="true">🎉</div>
+      <h2 class="section-title" id="batch-title">یک دسته تمام شد!</h2>
+      <p id="batch-text"></p>
+      <div class="row batch-actions">
+        <button type="button" class="btn btn-primary grow" id="batch-more">ده جمله‌ی دیگر</button>
+        <a class="btn btn-ghost grow" href="/validate">بررسی صدای دیگران</a>
+      </div>
     </section>
 
     <div class="note note-error" id="mic-error" role="alert" hidden></div>
@@ -142,7 +149,7 @@
       <div class="progress" id="upload-progress" hidden><span></span></div>
 
       <div class="row" style="margin-top:14px">
-        <button type="submit" class="btn btn-primary grow" id="submit-btn">ارسال صدا</button>
+        <button type="submit" class="btn btn-primary grow" id="submit-btn">ارسال و جمله‌ی بعد</button>
       </div>
     </form>
   </main>
@@ -175,6 +182,7 @@
         <div class="dock-sub" id="dock-sub">دکمه را بزنید یا <kbd>Space</kbd></div>
       </div>
       <canvas class="meter" id="meter" aria-hidden="true"></canvas>
+      <button type="button" class="btn btn-primary dock-send" id="dock-send" hidden>ارسال</button>
       <div class="timer" id="timer" aria-live="off">۰:۰۰</div>
     </div>
   </div>
