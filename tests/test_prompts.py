@@ -144,3 +144,54 @@ def test_checker_refuses_texts_longer_than_a_sentence(tmp_path, kind):
     result = check(tmp_path, kind=kind)
     # then
     assert "no longer used" in result.stdout
+
+
+# ------------------------------------------------- share of Persian-only text
+# Run on a whole folder, the checker also caps the Persian-only share.
+
+def write_set(folder: Path, n_english: int, n_persian_only: int) -> None:
+    lines = []
+    for i in range(n_english):
+        lines.append(json.dumps({"id": f"office-{i + 1:03d}", "domain": "office",
+                                 "kind": "sentence", "register": "formal",
+                                 "text": f"{ENGLISH} نسخه‌ی {'یک ' * (i + 1)}".strip()},
+                                ensure_ascii=False))
+    for i in range(n_persian_only):
+        lines.append(json.dumps({"id": f"office-{i + 501:03d}", "domain": "office",
+                                 "kind": "sentence", "register": "formal",
+                                 "text": f"{PERSIAN_ONLY} نسخه‌ی {'دو ' * (i + 1)}".strip(),
+                                 "parent": "office-900"},
+                                ensure_ascii=False))
+    write_jsonl(folder / "office.jsonl", *lines)
+
+
+def check_folder(folder: Path) -> subprocess.CompletedProcess:
+    checker = ROOT / "scripts" / "check_prompts.py"
+    return subprocess.run([sys.executable, str(checker), "--dir", str(folder)],
+                          capture_output=True, text=True)
+
+
+def test_checker_accepts_a_set_with_few_persian_only_sentences(tmp_path):
+    # given: three of ten sentences are Persian only
+    write_set(tmp_path, n_english=7, n_persian_only=3)
+    # when
+    result = check_folder(tmp_path)
+    # then
+    assert result.returncode == 0, result.stdout
+
+
+def test_checker_refuses_a_set_where_persian_only_sentences_pass_the_cap(tmp_path):
+    # given: four of ten sentences are Persian only
+    write_set(tmp_path, n_english=6, n_persian_only=4)
+    # when
+    result = check_folder(tmp_path)
+    # then
+    assert "Persian-only prompts are more than 30%" in result.stdout
+
+
+def test_checker_skips_the_share_when_checking_a_single_file(tmp_path):
+    # given: a lone Persian-only sentence, checked the way a contributor checks one file
+    # when
+    result = check(tmp_path, text=PERSIAN_ONLY, parent="office-036")
+    # then
+    assert "Persian-only prompts" not in result.stdout
