@@ -376,3 +376,65 @@ def test_contributor_with_two_clips_is_counted_once(client):
     stats = client.get("/api/stats").json()
     # then
     assert stats["contributors"] == 1
+
+
+# -------------------------------------------------------------------- goal
+# The client's goals are one hour, then five hours, of approved audio.
+
+def approve(client, rec_id):
+    vote(client, rec_id, voter="voter-browser-1")
+    vote(client, rec_id, voter="voter-browser-2")
+
+
+def test_goal_is_the_first_one_before_any_recording(client):
+    # when
+    goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert (goal["number"], goal["of"], goal["hours"], goal["reached"]) == (1, 2, 1, False)
+
+
+def test_goal_counts_approved_audio(client):
+    # given: three minutes of audio, approved
+    approve(client, record_clip(client, duration_ms="180000"))
+    # when
+    goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert goal["approved_minutes"] == 3
+
+
+def test_goal_reports_audio_awaiting_votes_separately(client):
+    # given: three minutes of audio nobody has voted on
+    record_clip(client, duration_ms="180000")
+    # when
+    goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert (goal["approved_minutes"], goal["pending_minutes"]) == (0, 3)
+
+
+def test_next_goal_is_shown_once_the_first_is_reached(make_client):
+    # given: the first goal is three minutes, and three minutes are approved
+    with make_client(goal_hours=(0.05, 5.0)) as client:
+        approve(client, record_clip(client, duration_ms="180000"))
+        # when
+        goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert (goal["number"], goal["hours"], goal["reached"]) == (2, 5, False)
+
+
+def test_last_goal_stays_and_is_marked_reached(make_client):
+    # given
+    with make_client(goal_hours=(0.05,)) as client:
+        approve(client, record_clip(client, duration_ms="180000"))
+        # when
+        goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert (goal["number"], goal["reached"]) == (1, True)
+
+
+def test_there_is_no_goal_when_none_is_configured(make_client):
+    # given
+    with make_client(goal_hours=()) as client:
+        # when
+        goal = client.get("/api/stats").json()["goal"]
+    # then
+    assert goal is None

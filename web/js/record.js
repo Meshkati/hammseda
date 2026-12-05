@@ -432,6 +432,7 @@ els.form.addEventListener("submit", async (e) => {
   store.set("count", count);
   updateCount(count);
   toast("ممنون! صدای شما ثبت شد.");
+  document.dispatchEvent(new Event("hamseda:progress")); // moves the goal bar
   restoreContributor();
   window.scrollTo({ top: 0, behavior: "smooth" });
   await loadPrompt();
