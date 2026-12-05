@@ -38,6 +38,37 @@ print(a, 'approved,', r, 'rejected')
 EOF
 ```
 
+### لینک جدا برای هر کانال
+
+برای اینکه معلوم شود کدام اطلاع‌رسانی واقعاً مشارکت‌کننده می‌آورد، لینک را در هر کانال
+با یک برچسب بدهید:
+
+| کجا | لینک |
+|---|---|
+| وب | `https://hammseda.ir/?ref=linkedin` |
+| تلگرام، با پیام خوشامد بات | `https://t.me/hammseda_bot?start=linkedin` |
+| تلگرام، مستقیم داخل مینی‌اپ | `https://t.me/hammseda_bot?startapp=linkedin` |
+
+برچسب فقط حروف کوچک انگلیسی، عدد، `-` و `_` است و حداکثر ۳۲ نویسه (مثلاً `linkedin`،
+`tw`، `tg-devs`). اولین برچسبی که یک مرورگر با آن می‌آید در همان مرورگر می‌ماند و با هر
+ضبط در ستون `ref` ذخیره می‌شود. برچسبِ نامعتبر بی‌صدا کنار گذاشته می‌شود و ضبط را خراب
+نمی‌کند. فقط نام کانال ذخیره می‌شود، نه چیزی درباره‌ی شخص.
+
+آمار هر کانال:
+
+```bash
+docker compose exec -T app python - <<'EOF'
+import sqlite3
+c = sqlite3.connect('/data/hamseda.sqlite3', timeout=10)
+print('channel | contributors | clips | minutes')
+for row in c.execute("""
+    SELECT COALESCE(ref, '(no label)'), COUNT(DISTINCT client_id), COUNT(*),
+           ROUND(SUM(duration_ms) / 60000.0, 1)
+    FROM recordings WHERE status != 'rejected' GROUP BY ref ORDER BY 3 DESC"""):
+    print(*row, sep=' | ')
+EOF
+```
+
 ## تصمیم‌های پایه
 
 | موضوع | تصمیم | چرا |
@@ -243,7 +274,7 @@ deploy/backup.sh /root/backups
 | متد | مسیر | کار |
 |---|---|---|
 | GET | `/api/prompts/next?kind=&track=&exclude=` | یک جمله، با اولویت جمله‌هایی که کمتر ضبط شده‌اند. `track=general` فقط حوزه‌های عمومی، `track=tech` بقیه. `kind` از زمان متن‌های بلند مانده و سایت همیشه `sentence` می‌فرستد |
-| POST | `/api/recordings` | ارسال ضبط (multipart: صدا، نام، رضایت، …) |
+| POST | `/api/recordings` | ارسال ضبط (multipart: صدا، نام، رضایت، برچسب کانال `ref`، …) |
 | POST | `/tg/webhook` | webhook بات تلگرام (با هدر secret) |
 | GET | `/api/validate/next?client_id=` | یک ضبط در انتظار بررسی |
 | GET | `/api/recordings/{id}/audio` | فایل صدا |

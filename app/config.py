@@ -63,7 +63,8 @@ class Settings:
     tg_init_data_max_age_s: int = field(
         default_factory=lambda: int(_env("TG_INIT_DATA_MAX_AGE_S", "86400"))
     )
-    # The site's public address, opened by the bot's Mini App buttons.
+    # The site's public address: opened by the bot's Mini App buttons and put in
+    # the pages' link-preview tags (og:url, og:image), which must be absolute.
     public_url: str = field(default_factory=lambda: _env("PUBLIC_URL", "https://hammseda.ir"))
 
     @property

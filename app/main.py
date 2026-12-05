@@ -15,12 +15,13 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .config import Settings
 from .db import connect, init_db, now_iso
+from .ref import clean_ref
 from .prompts import GENERAL_DOMAINS, load_prompt_files, sync_prompts
 from .telegram import (
     CLIENT_ID_PREFIX, INIT_DATA_HEADER, WEBHOOK_SECRET_HEADER, InvalidInitData, TelegramUser,
@@ -133,8 +134,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # ------------------------------------------------------------------ pages
 
     def make_page(filename: str):
-        def page() -> FileResponse:
-            return FileResponse(settings.web_dir / filename)
+        def page() -> HTMLResponse:
+            # Link-preview crawlers need absolute addresses (og:image, og:url)
+            # and don't run scripts, so the site's address is filled in here.
+            html = (settings.web_dir / filename).read_text(encoding="utf-8")
+            return HTMLResponse(html.replace("{{public_url}}", settings.public_url.rstrip("/")))
 
         return page
 
@@ -232,6 +236,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         consent_version: str = Form(...),
         client_id: str = Form(""),
         duration_ms: int = Form(...),
+        ref: str = Form(""),
         audio: UploadFile = File(...),
         db: sqlite3.Connection = Depends(get_db),
     ) -> dict:
@@ -277,14 +282,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 """
                 INSERT INTO recordings (id, prompt_id, prompt_text, audio_key, mime_type,
                     size_bytes, duration_ms, display_name, credit_opt_in,
-                    consent_version, dataset_license, client_id, created_at, source)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    consent_version, dataset_license, client_id, created_at, source, ref)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rec_id, prompt["id"], prompt["text"], audio_key, EXT_MIME[ext], len(data),
                     duration_ms, display_name or None, int(credit_opt_in),
                     consent_version, settings.dataset_license, who.client_id, now_iso(),
-                    "telegram" if who.tg_user else "web",
+                    "telegram" if who.tg_user else "web", clean_ref(ref),
                 ),
             )
         except Exception:

@@ -1,6 +1,6 @@
 import {
   api, clientId, describeDuration, fa, fillConfig, formatClock, getConfig,
-  REGISTER_LABELS, renderText, session, store, tg, toast, upload,
+  refLabel, REGISTER_LABELS, renderText, session, store, tg, toast, upload,
 } from "/static/js/common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -457,6 +457,7 @@ els.form.addEventListener("submit", async (e) => {
   fd.append("consent_version", cfg.consent_version);
   fd.append("client_id", clientId());
   fd.append("duration_ms", String(take.durationMs));
+  fd.append("ref", refLabel());
   fd.append("audio", take.blob, `recording.${EXT[take.blob.type] || "webm"}`);
 
   setState("uploading");
