@@ -22,6 +22,7 @@ def make_client(tmp_path):
             "uploads_per_ip_per_hour": 0,
             "votes_per_hour": 0,
             "votes_to_decide": 2,
+            "goal_hours": (1.0, 5.0),
             "min_duration_s": 1,
             "max_duration_s": 420,
             "tg_bot_token": "",

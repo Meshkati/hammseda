@@ -477,6 +477,7 @@ els.form.addEventListener("submit", async (e) => {
   const count = store.get("count", 0) + 1;
   store.set("count", count);
   updateCount(count);
+  document.dispatchEvent(new Event("hamseda:progress")); // moves the goal bar
   restoreContributor();
   window.scrollTo({ top: 0, behavior: "smooth" });
   batchCount += 1;

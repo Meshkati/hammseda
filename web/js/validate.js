@@ -72,6 +72,7 @@ async function vote(isValid) {
     const n = store.get("votes", 0) + 1;
     store.set("votes", n);
     toast(`ثبت شد. ${fa(n)} بررسی تا حالا؛ ممنون!`);
+    document.dispatchEvent(new Event("hamseda:progress")); // moves the goal bar
   } catch (err) {
     // 409 = already decided / already voted: just move on.
     if (!(err instanceof ApiError && err.status === 409)) {

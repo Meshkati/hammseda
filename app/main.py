@@ -84,6 +84,29 @@ class Identity:
     tg_user: TelegramUser | None = None
 
 
+def current_goal(goal_hours: tuple[float, ...], approved_ms: int, pending_ms: int) -> dict | None:
+    """The first goal not reached yet (the last one once all are reached).
+
+    Goals count approved audio; the audio still waiting for a vote is reported
+    next to it, so that a recording moves the bar the moment it is sent."""
+    if not goal_hours:
+        return None
+    approved_minutes = approved_ms / 60_000
+    number = next(
+        (i for i, hours in enumerate(goal_hours, 1) if approved_minutes < hours * 60),
+        len(goal_hours),
+    )
+    hours = goal_hours[number - 1]
+    return {
+        "number": number,
+        "of": len(goal_hours),
+        "hours": int(hours) if hours == int(hours) else hours,
+        "reached": approved_minutes >= hours * 60,
+        "approved_minutes": round(approved_minutes, 1),
+        "pending_minutes": round(pending_ms / 60_000, 1),
+    }
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     if settings.tg_bot_token and len(settings.id_hash_key) < MIN_ID_HASH_KEY_LEN:
@@ -177,6 +200,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
               COALESCE(SUM(duration_ms), 0)                              AS ms,
               COALESCE(SUM(CASE WHEN status='approved' THEN 1 END), 0)   AS approved,
               COALESCE(SUM(CASE WHEN status='approved' THEN duration_ms END), 0) AS approved_ms,
+              COALESCE(SUM(CASE WHEN status='pending' THEN duration_ms END), 0)  AS pending_ms,
               COUNT(DISTINCT client_id)                                  AS contributors
             FROM recordings WHERE status != 'rejected'
             """
@@ -189,6 +213,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "approved_hours": round(row["approved_ms"] / 3_600_000, 2),
             "contributors": row["contributors"],
             "prompts": prompts,
+            "goal": current_goal(settings.goal_hours, row["approved_ms"], row["pending_ms"]),
         }
 
     @app.get("/api/prompts/next")
