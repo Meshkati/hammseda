@@ -12,6 +12,14 @@ def _env(name: str, default: str) -> str:
     return os.environ.get(f"HAMSEDA_{name}", default)
 
 
+def parse_goal_hours(value: str) -> tuple[float, ...]:
+    """ "1,5,15,30" -> (1.0, 5.0, 15.0, 30.0): positive numbers, smallest first."""
+    hours = sorted({float(part) for part in value.split(",") if part.strip()})
+    if any(h <= 0 for h in hours):
+        raise ValueError("HAMSEDA_GOAL_HOURS must be positive numbers, e.g. 1,5,15,30")
+    return tuple(hours)
+
+
 @dataclass(frozen=True)
 class Settings:
     # Where the SQLite database and the audio files live. Mount this as a volume.
@@ -27,6 +35,12 @@ class Settings:
     max_duration_s: int = field(default_factory=lambda: int(_env("MAX_DURATION_S", "420")))
     # A clip is approved/rejected once one side has this many votes and leads.
     votes_to_decide: int = field(default_factory=lambda: int(_env("VOTES_TO_DECIDE", "2")))
+
+    # Goals shown on the site, in hours of approved audio. The site shows the
+    # first one not reached yet; empty hides the goal.
+    goal_hours: tuple[float, ...] = field(
+        default_factory=lambda: parse_goal_hours(_env("GOAL_HOURS", "1,5,15,30"))
+    )
 
     # Simple per-IP rate limits (requests per hour). 0 disables.
     uploads_per_hour: int = field(default_factory=lambda: int(_env("UPLOADS_PER_HOUR", "60")))
