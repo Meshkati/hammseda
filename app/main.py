@@ -176,6 +176,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=settings.web_dir), name="static")
 
+    @app.middleware("http")
+    async def revalidate_static(request: Request, call_next):
+        # The files have no version in their names, so without a stated
+        # lifetime browsers either ask again on every visit (one more round trip
+        # per file, slow on mobile in Iran) or keep yesterday's CSS for days
+        # after a deploy. Five minutes is a middle ground; fonts never change.
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/static/fonts/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif path.startswith("/static/"):
+            response.headers["Cache-Control"] = "public, max-age=300"
+        return response
+
     # -------------------------------------------------------------------- api
 
     @app.get("/api/config")

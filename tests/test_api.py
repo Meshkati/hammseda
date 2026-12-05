@@ -38,6 +38,30 @@ def test_link_preview_image_is_served_as_png(client):
     assert response.headers["content-type"] == "image/png"
 
 
+@pytest.mark.parametrize("path", ["/static/css/style.css", "/static/js/record.js"])
+def test_scripts_and_styles_are_kept_for_five_minutes(client, path):
+    # when
+    response = client.get(path)
+    # then
+    assert response.headers["cache-control"] == "public, max-age=300"
+
+
+def test_font_is_kept_for_good(client):
+    # when
+    response = client.get("/static/fonts/Vazirmatn-Variable.woff2")
+    # then
+    assert "immutable" in response.headers["cache-control"]
+
+
+def test_unchanged_script_is_answered_with_not_modified(client):
+    # given
+    etag = client.get("/static/js/record.js").headers["etag"]
+    # when
+    response = client.get("/static/js/record.js", headers={"If-None-Match": etag})
+    # then
+    assert response.status_code == 304
+
+
 # ----------------------------------------------------------------- prompts
 # Prompts with fewer recordings come first (see the first test). The filter
 # tests below record a clip for the expected prompt first, so if the filter
