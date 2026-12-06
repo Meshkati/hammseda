@@ -42,7 +42,7 @@ class Settings:
     # Goals shown on the site, in hours of approved audio. The site shows the
     # first one not reached yet; empty hides the goal.
     goal_hours: tuple[float, ...] = field(
-        default_factory=lambda: parse_goal_hours(_env("GOAL_HOURS", "1,5,15,30"))
+        default_factory=lambda: parse_goal_hours(_env("GOAL_HOURS", "5,15,30"))
     )
 
     # Rate limits (requests per hour). 0 disables.

@@ -1,5 +1,5 @@
 // The goal bar: a thin progress bar under one short line, "هدف اول: ۲۴ دقیقه
-// از ۱ ساعت". Any page with a [data-goal] element gets one. All recorded
+// از ۵ ساعت". Any page with a [data-goal] element gets one. All recorded
 // audio counts (not only approved), so a sent clip moves the bar at once.
 import { api, fa } from "/static/js/common.js";
 
