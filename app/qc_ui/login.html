@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>هم‌صدا · ورود داور</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/qc/style.css">
+  <script src="/qc/login.js" defer></script>
+</head>
+<body>
+  <main class="container login">
+    <form class="card" method="post" action="/qc/login">
+      <div class="brand"><img src="/static/favicon.svg" width="32" alt="">هم‌صدا</div>
+      <h1>ورود به پنل داوری</h1>
+      <label for="username">نام کاربری</label>
+      <input id="username" dir="ltr" autocomplete="username" required maxlength="64">
+      <label for="password">رمز عبور</label>
+      <input id="password" type="password" dir="ltr" autocomplete="current-password" required>
+      <p role="alert" hidden></p>
+      <button class="btn btn-primary btn-block">ورود</button>
+    </form>
+  </main>
+</body></html>

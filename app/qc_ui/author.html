@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>هم‌صدا · کلید آموزش</title>
+  <style>
+    * {box-sizing: border-box}
+    body {font: 16px/1.8 Tahoma,sans-serif; background: #f7f6ee; color: #173a32; margin: auto; max-width: 780px; padding: 16px}
+    header {position: sticky; top: 0; background: #f7f6ee; z-index: 1; padding-block: 12px;
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center}
+    article {border-radius: 16px; background: #fff; padding: 20px; margin: 16px 0}
+    button, input {font: inherit; padding: 7px; border-radius: 8px; border: 1px solid #cad5cb}
+    audio, input[type=text] {width: 100%; margin-top: 10px}
+    label {display: inline-block; padding: 8px}
+    button {background: #086858; color: white; cursor: pointer}
+    button:disabled {opacity: .5}
+  </style>
+</head>
+<body>
+  <header><strong>کلید آموزش · هم‌صدا</strong><span id="count"></span><button disabled>دانلود کلید آموزش</button></header>
+  <p>گوینده متن رو درست خونده؟ هر ده پاسخ رو مشخص کن. توضیح اختیاری بعد از پاسخ داور نشون داده می‌شه.</p>
+  <p>این فایل صداهای خصوصی داره. فقط فایل JSON رو برای وارد کردن جواب‌ها استفاده کن.</p>
+  <main></main>
+  <template>
+    <article>
+      <strong></strong>
+      <audio controls preload="metadata"></audio>
+      <div></div>
+      <input type="text" placeholder="توضیح کوتاه برای داور (اختیاری)" maxlength="300">
+    </article>
+  </template>
+  <script>
+    const clips = __CLIPS__;
+    const answers = clips.map(({id, sha256}) => ({id, sha256, answer: null, reason: ""}));
+    const save = document.querySelector("button");
+    function update() {
+      const n = answers.filter(row => row.answer).length;
+      document.querySelector("#count").textContent = n.toLocaleString("fa") + " از ۱۰ پاسخ";
+      save.disabled = n !== clips.length;
+    }
+    clips.forEach((clip, i) => {
+      const card = document.querySelector("template").content.firstElementChild.cloneNode(true);
+      card.querySelector("strong").textContent = (i + 1).toLocaleString("fa") + " · " + clip.text;
+      const audio = card.querySelector("audio");
+      audio.src = clip.audio;
+      audio.onplay = () => document.querySelectorAll("audio").forEach(a => {if (a !== audio) a.pause()});
+      const note = card.querySelector("input");
+      note.oninput = () => {answers[i].reason = note.value};
+      for (const [value, title] of Object.entries({yes:"بله", no:"خیر", unsure:"شک دارم"})) {
+        const choice = document.createElement("input");
+        choice.type = "radio";
+        choice.name = "example-" + i;
+        choice.onchange = () => {answers[i].answer = value; update()};
+        const label = document.createElement("label");
+        label.append(choice, title);
+        card.querySelector("div").append(label);
+      }
+      document.querySelector("main").append(card);
+    });
+    save.onclick = () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(answers)], {type:"application/json"}));
+      link.download = "qc-training.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    update();
+  </script>
+</body>
+</html>

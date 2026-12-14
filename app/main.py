@@ -24,6 +24,7 @@ from .assets import Assets
 from .config import Settings
 from .db import connect, init_db, now_iso
 from .limits import BodySizeLimit
+from .qc import qc_router
 from .ref import clean_ref
 from .prompts import GENERAL_DOMAINS, load_prompt_files, sync_prompts
 from .telegram import (
@@ -170,6 +171,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def client_ip(request: Request) -> str:
         return request.client.host if request.client else "unknown"
 
+    app.include_router(qc_router(settings, get_db, limiter))
+
     # ------------------------------------------------------------------ pages
     # Caching, the way front-end builds do it (see app/assets.py):
     # - pages are always revalidated (no-cache + ETag): a deploy shows up on the
@@ -228,6 +231,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response = await call_next(request)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        if request.url.path == "/qc" or request.url.path.startswith("/qc/"):
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+            )
         return response
 
     # -------------------------------------------------------------------- api

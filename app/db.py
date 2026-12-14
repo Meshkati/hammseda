@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS {table} (
 """
 
 # Bump when the schema changes, and add a step to migrate().
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS prompts (
@@ -56,6 +56,37 @@ CREATE TABLE IF NOT EXISTS votes (
     created_at   TEXT NOT NULL,
     PRIMARY KEY (recording_id, client_id)
 );
+"""
+
+QC_SCHEMA = """
+CREATE TABLE IF NOT EXISTS qc_reviewers (
+    username TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS qc_sessions (
+    digest TEXT PRIMARY KEY,
+    reviewer TEXT NOT NULL REFERENCES qc_reviewers(username) ON DELETE CASCADE,
+    expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS qc_examples (
+    position INTEGER PRIMARY KEY CHECK(position BETWEEN 1 AND 10),
+    recording_id TEXT UNIQUE NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+    expected TEXT NOT NULL CHECK(expected IN ('yes', 'no', 'unsure')),
+    reason TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS qc_tasks (
+    reviewer TEXT NOT NULL REFERENCES qc_reviewers(username),
+    recording_id TEXT NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+    token TEXT UNIQUE NOT NULL,
+    answer TEXT CHECK(answer IN ('yes', 'no', 'unsure')),
+    answered_at TEXT,
+    -- An answered practice task stays open until feedback is acknowledged.
+    finished INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (reviewer, recording_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS qc_one_open ON qc_tasks(reviewer) WHERE finished=0;
+CREATE INDEX IF NOT EXISTS qc_by_recording ON qc_tasks(recording_id);
 """
 
 INDEXES = """
@@ -89,6 +120,7 @@ def init_db(path: Path, id_hash_key: str = "") -> None:
             migrate(conn, id_hash_key)
         else:
             conn.execute(RECORDINGS_DDL.format(table="recordings"))
+            conn.executescript(QC_SCHEMA)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         conn.executescript(INDEXES)
     finally:
@@ -106,6 +138,9 @@ def migrate(conn: sqlite3.Connection, id_hash_key: str = "") -> None:
         if "ref" not in cols:
             conn.execute("ALTER TABLE recordings ADD COLUMN ref TEXT")
         conn.execute("PRAGMA user_version = 3")
+    if version < 4:
+        conn.executescript(QC_SCHEMA)
+        conn.execute("PRAGMA user_version = 4")
 
 
 def _migrate_to_v2(conn: sqlite3.Connection, id_hash_key: str) -> None:
