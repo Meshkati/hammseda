@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>هم‌صدا · داوری خوانش</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/qc/style.css">
+  <script src="/qc/review.js" defer></script>
+</head>
+<body>
+<main class="container">
+  <header>
+    <div class="brand"><img src="/static/favicon.svg" width="32" alt="">هم‌صدا</div>
+    <button id="logout" class="btn btn-quiet">خروج</button>
+  </header>
+  <section class="card" id="task" hidden>
+    <div class="row">
+      <strong id="phase"></strong>
+      <span id="counter" aria-live="polite"></span>
+    </div>
+    <progress id="progress"></progress>
+    <h1>گوینده متن رو درست خونده؟</h1>
+    <p class="muted">«رو» به‌جای «را»، لهجه و تلفظ رایج اشکالی ندارن. حذف، اضافه یا عوض شدن کلمه اشتباهه.</p>
+    <div id="sentence" dir="rtl"></div>
+    <div class="player" dir="ltr">
+      <button id="play" aria-label="پخش">▶</button>
+      <div class="track">
+        <canvas width="900" height="100" aria-hidden="true"></canvas>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="مرور صدا" disabled>
+      </div>
+      <span id="time"></span>
+      <button id="restart" aria-label="پخش از اول">↺</button>
+      <button id="speed" aria-label="تغییر سرعت">1×</button>
+    </div>
+    <audio preload="auto"></audio>
+    <div class="row muted">
+      <span id="hint" role="status"></span>
+      <label><input type="checkbox" id="auto" checked> پخش خودکار بعدی</label>
+    </div>
+    <div id="choices">
+      <button class="btn btn-success" data-vote="yes" disabled>بله <kbd>1</kbd></button>
+      <button class="btn btn-danger" data-vote="no" disabled>خیر <kbd>2</kbd></button>
+      <button class="btn unsure" data-vote="unsure" disabled>شک دارم <kbd>3</kbd></button>
+    </div>
+    <section id="feedback" hidden aria-live="polite">
+      <strong id="answer"></strong>
+      <p id="reason"></p>
+      <button id="continue" class="btn btn-primary btn-block"></button>
+    </section>
+    <p class="muted" id="note"></p>
+  </section>
+  <section class="card" id="done" hidden>فعلاً همهٔ صداها رو بررسی کردی. ممنون!</section>
+  <section class="card" id="problem" hidden>
+    <p role="alert" id="error"></p>
+    <button id="retry" class="btn btn-ghost">بارگذاری دوباره</button>
+  </section>
+  <button id="undo" class="btn btn-quiet" hidden>بازگشت به صدای قبلی</button>
+  <footer class="muted"><kbd>Space</kbd> پخش و مکث · <kbd>R</kbd> از اول</footer>
+</main>
+</body></html>
